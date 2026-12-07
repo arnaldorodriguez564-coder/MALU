@@ -1,0 +1,229 @@
+{
+  "titulo": "PLANTA ALTA · RESIDENCIA TIPO QUINTA",
+  "muro_exterior": 0.15,
+  "muro_interior": 0.15,
+  "npt_interior": 3.0,
+  "cuartos": [
+    {
+      "nombre": "Balcón",
+      "x": 0,
+      "y": 0,
+      "ancho": 3.98,
+      "largo": 1.15,
+      "exterior": true,
+      "piso": "ceramico",
+      "npt": 2.98,
+      "etiqueta_dx": 0.9
+    },
+    {
+      "nombre": "Circulación",
+      "x": 0,
+      "y": 1.15,
+      "ancho": 3.98,
+      "largo": 2.0
+    },
+    {
+      "nombre": "Sala",
+      "x": 3.98,
+      "y": 0,
+      "ancho": 3.93,
+      "largo": 3.15,
+      "etiqueta_dy": -0.5
+    },
+    {
+      "nombre": "Balcón",
+      "x": 7.91,
+      "y": 0,
+      "ancho": 3.94,
+      "largo": 1.15,
+      "exterior": true,
+      "piso": "ceramico",
+      "npt": 2.98,
+      "etiqueta_dx": 0.9
+    },
+    {
+      "nombre": "Mini cocina",
+      "x": 7.91,
+      "y": 1.15,
+      "ancho": 3.94,
+      "largo": 1.55,
+      "etiqueta_dx": -0.4,
+      "etiqueta_dy": 0.1
+    },
+    {
+      "nombre": "Acceso P.A.",
+      "x": 7.91,
+      "y": 2.7,
+      "ancho": 3.94,
+      "largo": 1.95,
+      "etiqueta_dx": 0.6
+    },
+    {
+      "nombre": "Dormitorio",
+      "x": 0,
+      "y": 3.15,
+      "ancho": 3.98,
+      "largo": 3.0,
+      "etiqueta_dx": 0.9
+    },
+    {
+      "nombre": "Suite",
+      "x": 3.98,
+      "y": 3.15,
+      "ancho": 3.93,
+      "largo": 3.0,
+      "etiqueta_dx": 0.9
+    },
+    {
+      "nombre": "Baño",
+      "x": 7.91,
+      "y": 4.65,
+      "ancho": 3.94,
+      "largo": 1.5,
+      "etiqueta_dx": -0.1,
+      "etiqueta_dy": -0.2
+    }
+  ],
+  "puertas": [
+    {
+      "x": 3.98,
+      "y": 2.15,
+      "muro": "v",
+      "ancho": 1.8,
+      "tipo": "vano"
+    },
+    {
+      "x": 7.91,
+      "y": 1.925,
+      "muro": "v",
+      "ancho": 1.2,
+      "tipo": "vano"
+    },
+    {
+      "x": 8.6,
+      "y": 2.7,
+      "muro": "h",
+      "ancho": 1.2,
+      "tipo": "vano"
+    },
+    {
+      "x": 3.4,
+      "y": 3.15,
+      "muro": "h",
+      "ancho": 0.8,
+      "abre": "+",
+      "bisagra": "fin"
+    },
+    {
+      "x": 7.91,
+      "y": 3.6,
+      "muro": "v",
+      "ancho": 0.8,
+      "abre": "-",
+      "bisagra": "inicio"
+    },
+    {
+      "x": 8.5,
+      "y": 4.65,
+      "muro": "h",
+      "ancho": 0.7,
+      "abre": "+",
+      "bisagra": "inicio"
+    }
+  ],
+  "ventanas": [
+    {
+      "x": 5.945,
+      "y": 0,
+      "muro": "h",
+      "ancho": 3.0,
+      "alto": 2.0,
+      "antepecho": 0.6
+    },
+    {
+      "x": 1.99,
+      "y": 1.15,
+      "muro": "h",
+      "ancho": 1.6,
+      "alto": 2.1,
+      "antepecho": 0.0
+    },
+    {
+      "x": 8.8,
+      "y": 1.15,
+      "muro": "h",
+      "ancho": 1.4,
+      "alto": 2.1,
+      "antepecho": 0.0
+    }
+  ],
+  "muebles": [
+    {
+      "tipo": "cama_ind",
+      "x": 2.0,
+      "y": 5.0,
+      "rot": 90
+    },
+    {
+      "tipo": "cama_ind",
+      "x": 2.0,
+      "y": 3.35,
+      "rot": 90
+    },
+    {
+      "tipo": "cama",
+      "x": 6.0,
+      "y": 3.95,
+      "rot": 90
+    },
+    {
+      "tipo": "sofa",
+      "x": 7.05,
+      "y": 3.07,
+      "rot": 180
+    },
+    {
+      "tipo": "mesa_centro",
+      "x": 5.35,
+      "y": 1.2
+    },
+    {
+      "tipo": "cocineta",
+      "x": 9.9,
+      "y": 1.22
+    },
+    {
+      "tipo": "lavabo",
+      "x": 8.75,
+      "y": 6.07,
+      "rot": 180
+    },
+    {
+      "tipo": "wc",
+      "x": 9.9,
+      "y": 6.07,
+      "rot": 180
+    },
+    {
+      "tipo": "regadera",
+      "x": 10.85,
+      "y": 5.17
+    }
+  ],
+  "membrete": {
+    "proyecto": "RESIDENCIA TIPO QUINTA",
+    "ubicacion": "Km 14 Monday, Minga Guazú, Alto Paraná",
+    "propietario": "-",
+    "plano": "PLANTA ALTA",
+    "proyecto_por": "Grupo 2 · Construcciones II",
+    "fecha": "Diciembre 2026",
+    "escala": "1:50",
+    "clave": "A-02"
+  },
+  "notas": [
+    "Cotas en metros, a ejes de muro.",
+    "Ventanas con antepecho 0,00 = puertas-ventana corredizas a balcón.",
+    "N.P.T. de planta alta aproximado: verificar con el corte A-A'.",
+    "Verificar medidas en obra antes de ejecutar."
+  ]
+}

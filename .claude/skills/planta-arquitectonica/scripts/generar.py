@@ -239,6 +239,11 @@ def main(src, out, png=None):
 
     # ------------------------------------------------ hoja: marco, tablas y membrete
     X0 = left - 2.6; Y0 = (by0 if T else outer.bounds[1]) - 2.2; Y1 = top + 2.6
+    # alto mínimo de la hoja para que tablas y notas no tapen el membrete
+    n_areas = sum(1 for a in areas if not a[2]) + 1 + (2 if T else 0)
+    alto_tablas = sum(0.72 + (n + 1) * 0.36 for n in (n_areas, len(tipos_p), len(tipos_v)))
+    alto_notas = 0.35 + 0.3 * len(d.get("notas", [0] * 4))
+    Y1 = max(Y1, Y0 + 0.62 * 7.6 + 0.4 + 0.7 + alto_tablas + alto_notas)
     PX = max(bx1, outer.bounds[2]) + 1.8; X1 = PX + 6.4
     rect(X0, Y0, X1, Y1, "A-MARCO", lineweight=70)
     msp.add_line((PX, Y0), (PX, Y1), dxfattribs={"layer": "A-MARCO", "lineweight": 50})
