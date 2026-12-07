@@ -1,0 +1,75 @@
+{
+  "titulo": "INSTALACIÓN ELÉCTRICA · CASA HABITACIÓN 2 NIVELES",
+  "fp": 0.9,
+  "factor_demanda": 0.8,
+  "circuitos": [
+    {
+      "id": "C1",
+      "descripcion": "Alumbrado planta baja",
+      "watts": 960,
+      "volts": 127,
+      "longitud_m": 18
+    },
+    {
+      "id": "C2",
+      "descripcion": "Alumbrado planta alta",
+      "watts": 840,
+      "volts": 127,
+      "longitud_m": 22
+    },
+    {
+      "id": "C3",
+      "descripcion": "Contactos sala-comedor",
+      "watts": 1440,
+      "volts": 127,
+      "longitud_m": 15
+    },
+    {
+      "id": "C4",
+      "descripcion": "Contactos recámaras",
+      "watts": 1620,
+      "volts": 127,
+      "longitud_m": 24
+    },
+    {
+      "id": "C5",
+      "descripcion": "Contactos cocina",
+      "watts": 1800,
+      "volts": 127,
+      "longitud_m": 12
+    },
+    {
+      "id": "C6",
+      "descripcion": "Lavadora",
+      "watts": 1200,
+      "volts": 127,
+      "longitud_m": 20
+    },
+    {
+      "id": "C7",
+      "descripcion": "Minisplit 1.5 TR",
+      "watts": 1850,
+      "volts": 220,
+      "longitud_m": 16
+    },
+    {
+      "id": "C8",
+      "descripcion": "Bomba de agua 1/2 HP",
+      "watts": 750,
+      "volts": 127,
+      "longitud_m": 30
+    }
+  ],
+  "longitud_alimentador": 12,
+  "membrete": {
+    "proyecto": "CASA HABITACIÓN 2 NIVELES",
+    "plano": "DIAGRAMA UNIFILAR Y CUADRO DE CARGAS",
+    "ubicacion": "LOTE 14, MZ. 3, FRACC. LOS ROBLES",
+    "propietario": "C. JUAN PÉREZ LÓPEZ",
+    "proyecto_por": "ING. ELECTRICISTA",
+    "reviso": "-",
+    "fecha": "NOV 2026",
+    "escala": "S/E",
+    "clave": "IE-01"
+  }
+}

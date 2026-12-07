@@ -1,0 +1,24 @@
+{
+  "titulo": "BRIDA SLIP-ON 4\" CLASE 150 RF",
+  "material": "ACERO FORJADO ASTM A105",
+  "norma": "ASME B16.5",
+  "D_ext": 228.6,
+  "D_barrenos": 190.5,
+  "n_barrenos": 8,
+  "d_barreno": 19.1,
+  "espesor": 23.9,
+  "D_cara": 157.2,
+  "h_cara": 1.6,
+  "D_cuello": 135.0,
+  "L_total": 31.8,
+  "D_interior": 116.1,
+  "acabado_cara": "125-250 µin AARH",
+  "proyeccion": "TERCER ÁNGULO",
+  "membrete": {
+    "dibujo": "ING. MECÁNICO",
+    "reviso": "-",
+    "fecha": "NOV 2026",
+    "escala": "1:2",
+    "clave": "M-01"
+  }
+}

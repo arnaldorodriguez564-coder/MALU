@@ -1,0 +1,38 @@
+{
+  "titulo": "PLANTA ARQUITECTÓNICA · CASA 2 RECÁMARAS (7 x 9 m)",
+  "muro_exterior": 0.15,
+  "muro_interior": 0.12,
+  "cuartos": [
+    {"nombre": "Sala-Comedor", "x": 0,   "y": 0,   "ancho": 4.5, "largo": 5.5, "etiqueta_dx": 0.3, "etiqueta_dy": 0.9},
+    {"nombre": "Cocina",       "x": 4.5, "y": 0,   "ancho": 2.5, "largo": 3.0, "etiqueta_dy": 0.4},
+    {"nombre": "Baño",         "x": 4.5, "y": 3.0, "ancho": 2.5, "largo": 2.5, "etiqueta_dx": 0.1},
+    {"nombre": "Recámara 1",   "x": 0,   "y": 5.5, "ancho": 3.5, "largo": 3.5, "etiqueta_dy": -1.0},
+    {"nombre": "Recámara 2",   "x": 3.5, "y": 5.5, "ancho": 3.5, "largo": 3.5, "etiqueta_dy": -1.0}
+  ],
+  "puertas": [
+    {"x": 1.45, "y": 0,   "muro": "h", "ancho": 0.9, "abre": "+", "bisagra": "inicio"},
+    {"x": 4.5,  "y": 1.5, "muro": "v", "ancho": 1.0, "tipo": "vano"},
+    {"x": 4.5,  "y": 4.6, "muro": "v", "ancho": 0.7, "abre": "+", "bisagra": "fin"},
+    {"x": 3.0,  "y": 5.5, "muro": "h", "ancho": 0.8, "abre": "+", "bisagra": "fin"},
+    {"x": 4.0,  "y": 5.5, "muro": "h", "ancho": 0.8, "abre": "+", "bisagra": "inicio"}
+  ],
+  "ventanas": [
+    {"x": 3.2,  "y": 0,   "muro": "h", "ancho": 1.5},
+    {"x": 5.9,  "y": 0,   "muro": "h", "ancho": 1.2},
+    {"x": 7.0,  "y": 3.7, "muro": "v", "ancho": 0.6},
+    {"x": 1.75, "y": 9.0, "muro": "h", "ancho": 1.5},
+    {"x": 5.25, "y": 9.0, "muro": "h", "ancho": 1.5},
+    {"x": 0,    "y": 1.7, "muro": "v", "ancho": 1.2}
+  ],
+  "muebles": [
+    {"tipo": "sofa",     "x": 0.08, "y": 4.9, "rot": 270},
+    {"tipo": "comedor",  "x": 2.6,  "y": 1.6},
+    {"tipo": "cocineta", "x": 5.0,  "y": 0.08},
+    {"tipo": "refri",    "x": 6.2,  "y": 2.2},
+    {"tipo": "lavabo",   "x": 5.2,  "y": 3.07},
+    {"tipo": "wc",       "x": 6.4,  "y": 3.07},
+    {"tipo": "regadera", "x": 6.03, "y": 4.53},
+    {"tipo": "cama",     "x": 0.8,  "y": 7.03},
+    {"tipo": "cama",     "x": 4.9,  "y": 7.03}
+  ]
+}

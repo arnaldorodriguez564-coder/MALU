@@ -1,0 +1,23 @@
+{
+  "titulo": "LEVANTAMIENTO TOPOGRÁFICO · LOTE 14, MZ. 3",
+  "sistema": "UTM ZONA 14N, datum ITRF2008",
+  "vertices": [
+    {"id": "1", "x": 480120.512, "y": 2150340.247},
+    {"id": "2", "x": 480152.318, "y": 2150347.905},
+    {"id": "3", "x": 480160.774, "y": 2150318.630},
+    {"id": "4", "x": 480149.201, "y": 2150296.112},
+    {"id": "5", "x": 480118.093, "y": 2150301.884}
+  ],
+  "colindancias": ["Lote 13", "Calle Paseo de los Robles", "Lote 15", "Área verde municipal", "Calle Encino"],
+  "membrete": {
+    "proyecto": "LEVANTAMIENTO TOPOGRÁFICO",
+    "plano": "CUADRO DE CONSTRUCCIÓN",
+    "ubicacion": "LOTE 14, MZ. 3, FRACC. LOS ROBLES",
+    "propietario": "C. JUAN PÉREZ LÓPEZ",
+    "proyecto_por": "ING. TOPÓGRAFO",
+    "reviso": "-",
+    "fecha": "NOV 2026",
+    "escala": "1:500",
+    "clave": "T-01"
+  }
+}

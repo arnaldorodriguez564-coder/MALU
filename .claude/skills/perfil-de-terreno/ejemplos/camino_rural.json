@@ -1,0 +1,129 @@
+{
+  "titulo": "PERFIL LONGITUDINAL · CAMINO RURAL TRAMO 0+000 – 0+400",
+  "exageracion_vertical": 10,
+  "escala_h": 1000,
+  "intervalo_tabla": 20,
+  "terreno": [
+    [
+      0,
+      1520.4
+    ],
+    [
+      20,
+      1521.1
+    ],
+    [
+      40,
+      1522.35
+    ],
+    [
+      60,
+      1524.0
+    ],
+    [
+      80,
+      1525.2
+    ],
+    [
+      100,
+      1525.8
+    ],
+    [
+      120,
+      1525.1
+    ],
+    [
+      140,
+      1523.6
+    ],
+    [
+      160,
+      1521.9
+    ],
+    [
+      180,
+      1520.7
+    ],
+    [
+      200,
+      1520.2
+    ],
+    [
+      220,
+      1520.6
+    ],
+    [
+      240,
+      1521.8
+    ],
+    [
+      260,
+      1523.1
+    ],
+    [
+      280,
+      1524.7
+    ],
+    [
+      300,
+      1526.2
+    ],
+    [
+      320,
+      1527.1
+    ],
+    [
+      340,
+      1527.4
+    ],
+    [
+      360,
+      1527.0
+    ],
+    [
+      380,
+      1526.3
+    ],
+    [
+      400,
+      1525.9
+    ]
+  ],
+  "rasante": [
+    [
+      0,
+      1520.6
+    ],
+    [
+      100,
+      1523.8,
+      60
+    ],
+    [
+      220,
+      1522.0,
+      80
+    ],
+    [
+      400,
+      1526.2
+    ]
+  ],
+  "espesor_pavimento": 0.45,
+  "seccion": {
+    "ancho_corona": 7.0,
+    "talud_corte": 0.5,
+    "talud_terraplen": 1.5
+  },
+  "membrete": {
+    "proyecto": "CAMINO RURAL SAN ISIDRO - EL OCOTE",
+    "plano": "PERFIL LONGITUDINAL KM 0+000 - 0+400",
+    "ubicacion": "MPIO. DE SAN ISIDRO",
+    "cliente": "H. AYUNTAMIENTO",
+    "proyecto_por": "ING. CIVIL",
+    "reviso": "-",
+    "fecha": "NOV 2026",
+    "escala": "H 1:1000 · V 1:100",
+    "clave": "PL-01"
+  }
+}
