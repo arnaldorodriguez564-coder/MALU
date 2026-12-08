@@ -467,7 +467,7 @@ function guiar(dt) {
   camera.position.copy(p.pos); camera.lookAt(p.mira);
   elFundido.style.opacity = String(Math.max(fundido, t < 0.6 ? 1 - t / 0.6 : 0, Math.max(0, 1 - Math.abs(t - CAMBIO) / 0.6)));
   const subiendo = Math.abs(t - CAMBIO) < 0.6;
-  letrero(subiendo ? "Subiendo a la planta alta" : p.nombre, `Visita guiada · ${Math.min(DURACION, Math.ceil(t))} / ${DURACION} s`);
+  letrero(subiendo ? "Subiendo a la planta alta" : p.nombre, window.__video ? "" : `Visita guiada · ${Math.min(DURACION, Math.ceil(t))} / ${DURACION} s`);
   if (t >= DURACION) { recorrer("pa", poseActual(), false); finVisita = performance.now() + 4000; }
 }
 $("b-recorrer").onclick = () => recorrer(modo === "recorrer" ? plantaActiva : modo === "pa" ? "pa" : "pb");
@@ -490,8 +490,8 @@ window.addEventListener("resize", () => {
 // ===================================================================== bucle a 60 fps
 const reloj = new THREE.Clock(), fpsEl = $("fps");
 let acc = 0, cuadros = 0, lentos = 0;
-function bucle() {
-  const dt = Math.min(reloj.getDelta(), 0.1);
+function bucle(dtFijo) {
+  const dt = typeof dtFijo === "number" ? dtFijo : Math.min(reloj.getDelta(), 0.1);
   avanzar(dt);
   if (modo === "recorrer" && paseo) caminar(dt);
   else if (modo === "visita" && visita) guiar(dt);
@@ -520,4 +520,8 @@ cargar().then(() => {
 
 window.__app = { THREE, camera, controls, viaje, recorrer, visitaGuiada, teclas, OBST, choca, TRAMOS, enRuta, renderer, scene,
   get paseo() { return paseo; }, get modo() { return modo; }, get visita() { return visita; }, info: () => renderer.info.render,
+  // grabación de video: detiene el reloj y avanza cuadro por cuadro con un paso fijo
+  grabar: () => { window.__video = true; renderer.setAnimationLoop(null); clearTimeout(intro); },
+  cuadro: (dt) => bucle(dt), get controlsOn() { return controls.enabled; },
+  noche: (k) => { nocheObj = k; },
   ponerNoche: (k) => { nocheObj = noche = k; aplicarLuz(k); }, saltar: () => { if (tween) tween.u = 1 - 1e-6; } };
