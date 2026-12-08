@@ -17,6 +17,12 @@
   #legend { font-size: 12px; color: #4a5a61; line-height: 1.55; }
   .sw { display: inline-block; width: 11px; height: 11px; border-radius: 3px; vertical-align: -1px; margin-right: 4px; border: 1px solid rgba(0,0,0,.12); }
   #fps { position: fixed; right: 12px; bottom: 10px; font-size: 12px; color: #4a5a61; background: rgba(255,255,255,.75); border-radius: 6px; padding: 3px 7px; }
+  #letrero { position: fixed; left: 50%; bottom: 34px; transform: translate(-50%, 8px); text-align: center; color: #fff; background: rgba(24,22,20,.62); border-radius: 14px; padding: 10px 22px 9px; opacity: 0; transition: opacity .45s, transform .45s; pointer-events: none; backdrop-filter: blur(4px); }
+  #letrero.ver { opacity: 1; transform: translate(-50%, 0); }
+  #letrero-texto { font-family: Cambria, Georgia, serif; font-size: 26px; letter-spacing: .3px; }
+  #letrero-ayuda { font-size: 12.5px; opacity: .85; margin-top: 2px; }
+  #letrero-ayuda:empty { display: none; }
+  #fundido { position: fixed; inset: 0; background: #0d0c0b; opacity: 0; pointer-events: none; }
   #err { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; text-align: center; padding: 24px; font-size: 16px; }
 </style>
 </head>
@@ -24,11 +30,15 @@
 <div id="app"></div>
 <div id="panel">
   <h1>Residencia tipo quinta</h1>
-  <p>Modelo a escala de las láminas A-01 y A-02, muros de 2,70 m. Empieza desde arriba y entra al salón. Arrastra para girar, rueda para acercar, clic derecho para desplazar.</p>
+  <p>Modelo a escala de las láminas A-01 y A-02, muros de 2,70 m. Empieza desde arriba y entra al salón. Arrastra para girar, rueda para acercar, clic derecho para desplazar. «Recorrer» te deja caminar por dentro con las flechas.</p>
   <div class="row" role="group" aria-label="Cámara">
     <button id="b-ambas" class="on">Vista aérea</button>
     <button id="b-interior">Interior del salón</button>
     <button id="b-noche" aria-pressed="false">Noche</button>
+  </div>
+  <div class="row" role="group" aria-label="Recorrido">
+    <button id="b-recorrer">Recorrer</button>
+    <button id="b-visita">Visita guiada</button>
   </div>
   <div class="row" role="group" aria-label="Plantas">
     <button id="b-pb">Planta baja</button>
@@ -44,6 +54,8 @@
   </div>
 </div>
 <div id="fps"></div>
+<div id="fundido"></div>
+<div id="letrero" aria-live="polite"><div id="letrero-texto"></div><div id="letrero-ayuda"></div></div>
 <div id="err">No se pudo cargar Three.js desde el CDN. Revisa la conexión a internet y recarga la página.</div>
 
 <script type="application/json" id="muebles-datos">[{"p":"pb","r":"Estar - Comedor","g":"living","t":"alfombra","x0":0.55,"y0":1.15,"x1":3.45,"y1":3.65,"f":"E","obs":false},{"p":"pb","r":"Estar - Comedor","g":"living","t":"sofa","x0":0.075,"y0":1.3,"x1":0.975,"y1":3.5,"f":"E"},{"p":"pb","r":"Estar - Comedor","g":"living","t":"mesa_centro","x0":1.4,"y0":1.8,"x1":2.0,"y1":3.0,"f":"E"},{"p":"pb","r":"Estar - Comedor","g":"living","t":"sillon","x0":2.5,"y0":1.55,"x1":3.3,"y1":2.35,"f":"W"},{"p":"pb","r":"Estar - Comedor","g":"living","t":"sillon","x0":2.5,"y0":2.45,"x1":3.3,"y1":3.25,"f":"W"},{"p":"pb","r":"Estar - Comedor","g":"living","t":"lampara_pie","x0":0.15,"y0":3.6,"x1":0.5,"y1":3.95,"f":"E"},{"p":"pb","r":"Estar - Comedor","g":"planta1","t":"planta","x0":0.15,"y0":0.15,"x1":0.6,"y1":0.6,"f":"N","h":1.4},{"p":"pb","r":"Estar - Comedor","g":"comedor","t":"mesa_comedor","x0":5.05,"y0":1.75,"x1":6.85,"y1":2.65,"f":"N"},{"p":"pb","r":"Estar - Comedor","g":"comedor","t":"silla","x0":5.125,"y0":1.25,"x1":5.575,"y1":1.7,"f":"N"},{"p":"pb","r":"Estar - Comedor","g":"comedor","t":"silla","x0":5.725,"y0":1.25,"x1":6.175,"y1":1.7,"f":"N"},{"p":"pb","r":"Estar - Comedor","g":"comedor","t":"silla","x0":6.325,"y0":1.25,"x1":6.775,"y1":1.7,"f":"N"},{"p":"pb","r":"Estar - Comedor","g":"comedor","t":"silla","x0":5.125,"y0":2.7,"x1":5.575,"y1":3.15,"f":"S"},{"p":"pb","r":"Estar - Comedor","g":"comedor","t":"silla","x0":5.725,"y0":2.7,"x1":6.175,"y1":3.15,"f":"S"},{"p":"pb","r":"Estar - Comedor","g":"comedor","t":"silla","x0":6.325,"y0":2.7,"x1":6.775,"y1":3.15,"f":"S"},{"p":"pb","r":"Estar - Comedor","g":"comedor","t":"colgante","x0":5.75,"y0":2.0,"x1":6.15,"y1":2.4,"f":"N","obs":false},{"p":"pb","r":"Estar","g":"aparador","t":"aparador","x0":0.6,"y0":5.675,"x1":2.4,"y1":6.075,"f":"S"},{"p":"pb","r":"Estar","g":"aparador","t":"lampara_mesa","x0":2.0,"y0":5.75,"x1":2.3,"y1":6.05,"f":"S","obs":false,"z":0.75},{"p":"pb","r":"Estar","g":"planta2","t":"planta","x0":0.15,"y0":5.65,"x1":0.5,"y1":6.0,"f":"S","h":1.1},{"p":"pb","r":"Estar","g":"planta3","t":"planta","x0":5.65,"y0":5.65,"x1":6.05,"y1":6.05,"f":"S","h":1.6},{"p":"pb","r":"Quincho","g":"cocina","t":"heladera","x0":9.05,"y0":2.025,"x1":9.75,"y1":2.625,"f":"S","run":"k1a"},{"p":"pb","r":"Quincho","g":"cocina","t":"bajo_pileta","x0":10.35,"y0":2.025,"x1":11.15,"y1":2.625,"f":"S","run":"k1a"},{"p":"pb","r":"Quincho","g":"cocina","t":"bajo_coccion","x0":9.75,"y0":2.025,"x1":10.35,"y1":2.625,"f":"S","run":"k1a"},{"p":"pb","r":"Quincho","g":"cocina","t":"bajo","x0":11.15,"y0":2.025,"x1":11.775,"y1":2.625,"f":"S","run":"k1a"},{"p":"pb","r":"Quincho","g":"cocina","t":"bajo","x0":11.175,"y0":1.3,"x1":11.775,"y1":2.025,"f":"W","run":"k1b"},{"p":"pb","r":"Quincho","g":"cocina","t":"churrasquera","x0":11.175,"y0":0.3,"x1":11.775,"y1":1.3,"f":"W","run":"k1b"},{"p":"pb","r":"Quincho","g":"cocina","t":"alacena","x0":9.75,"y0":2.275,"x1":11.775,"y1":2.625,"f":"S","obs":false},{"p":"pb","r":"Quincho","g":"cocina","t":"campana","x0":9.75,"y0":2.175,"x1":10.35,"y1":2.625,"f":"S","obs":false},{"p":"pb","r":"Baño 1","g":"san1","t":"inodoro","x0":6.275,"y0":5.63,"x1":6.975,"y1":6.05,"f":"E"},{"p":"pb","r":"Baño 1","g":"san2","t":"inodoro","x0":6.275,"y0":4.88,"x1":6.975,"y1":5.3,"f":"E"},{"p":"pb","r":"Lav.","g":"san3","t":"lavabo","x0":8.75,"y0":5.625,"x1":9.3,"y1":6.075,"f":"S"},{"p":"pb","r":"Baño 2","g":"san4","t":"inodoro","x0":11.075,"y0":5.63,"x1":11.775,"y1":6.05,"f":"W"},{"p":"pb","r":"Baño 2","g":"san5","t":"inodoro","x0":11.075,"y0":4.88,"x1":11.775,"y1":5.3,"f":"W"},{"p":"pa","r":"Dormitorio","g":"camas","t":"cama","x0":0.075,"y0":5.175,"x1":1.975,"y1":6.075,"f":"E"},{"p":"pa","r":"Dormitorio","g":"camas","t":"cama","x0":0.075,"y0":3.225,"x1":1.975,"y1":4.125,"f":"E"},{"p":"pa","r":"Dormitorio","g":"camas","t":"mesa_luz","x0":0.075,"y0":4.45,"x1":0.475,"y1":4.85,"f":"E"},{"p":"pa","r":"Dormitorio","g":"camas","t":"lampara_mesa","x0":0.125,"y0":4.5,"x1":0.425,"y1":4.8,"f":"E","obs":false,"z":0.5},{"p":"pa","r":"Dormitorio","g":"ropero1","t":"ropero","x0":3.305,"y0":4.675,"x1":3.905,"y1":6.075,"f":"W"},{"p":"pa","r":"Dormitorio","g":"planta4","t":"planta","x0":3.425,"y0":5.6,"x1":3.785,"y1":5.96,"f":"N","h":0.45,"obs":false,"z":2.1},{"p":"pa","r":"Circulación","g":"aparador2","t":"aparador","x0":0.4,"y0":2.675,"x1":1.6,"y1":3.075,"f":"S"},{"p":"pa","r":"Circulación","g":"aparador2","t":"lampara_mesa","x0":1.2,"y0":2.75,"x1":1.5,"y1":3.05,"f":"S","obs":false,"z":0.75},{"p":"pa","r":"Circulación","g":"planta5","t":"planta","x0":0.12,"y0":1.28,"x1":0.47,"y1":1.63,"f":"N","h":1.2},{"p":"pa","r":"Sala","g":"living2","t":"alfombra","x0":4.95,"y0":1.25,"x1":6.95,"y1":3.075,"f":"S","obs":false},{"p":"pa","r":"Sala","g":"living2","t":"sofa","x0":4.97,"y0":2.225,"x1":6.92,"y1":3.075,"f":"S"},{"p":"pa","r":"Sala","g":"living2","t":"mesa_centro","x0":5.45,"y0":1.4,"x1":6.45,"y1":1.85,"f":"S"},{"p":"pa","r":"Sala","g":"living2","t":"lampara_pie","x0":6.97,"y0":2.65,"x1":7.32,"y1":3.0,"f":"S"},{"p":"pa","r":"Sala","g":"planta6","t":"planta","x0":7.42,"y0":2.65,"x1":7.8,"y1":3.03,"f":"S","h":1.5},{"p":"pa","r":"Mini cocina","g":"cocina2","t":"bajo_pileta","x0":11.175,"y0":1.225,"x1":11.775,"y1":2.025,"f":"W","run":"k2"},{"p":"pa","r":"Mini cocina","g":"cocina2","t":"bajo_coccion","x0":11.175,"y0":2.025,"x1":11.775,"y1":2.625,"f":"W","run":"k2"},{"p":"pa","r":"Mini cocina","g":"cocina2","t":"alacena","x0":11.425,"y0":1.225,"x1":11.775,"y1":2.625,"f":"W","obs":false},{"p":"pa","r":"Suite","g":"cama3","t":"cama","x0":4.055,"y0":3.85,"x1":6.055,"y1":5.45,"f":"E"},{"p":"pa","r":"Suite","g":"cama3","t":"mesa_luz","x0":4.055,"y0":3.4,"x1":4.455,"y1":3.8,"f":"E"},{"p":"pa","r":"Suite","g":"cama3","t":"mesa_luz","x0":4.055,"y0":5.5,"x1":4.455,"y1":5.9,"f":"E"},{"p":"pa","r":"Suite","g":"cama3","t":"lampara_mesa","x0":4.105,"y0":3.45,"x1":4.405,"y1":3.75,"f":"E","obs":false,"z":0.5},{"p":"pa","r":"Suite","g":"cama3","t":"lampara_mesa","x0":4.105,"y0":5.55,"x1":4.405,"y1":5.85,"f":"E","obs":false,"z":0.5},{"p":"pa","r":"Suite","g":"ropero2","t":"ropero","x0":7.235,"y0":4.3,"x1":7.835,"y1":6.075,"f":"W"},{"p":"pa","r":"Baño","g":"san6","t":"lavabo","x0":9.0,"y0":5.625,"x1":9.6,"y1":6.075,"f":"S"},{"p":"pa","r":"Baño","g":"san7","t":"inodoro","x0":9.9,"y0":5.375,"x1":10.32,"y1":6.075,"f":"S"},{"p":"pa","r":"Baño","g":"san8","t":"ducha","x0":10.875,"y0":5.175,"x1":11.775,"y1":6.075,"f":"S"},{"p":"pa","r":"Balcón izq.","g":"balc1","t":"planta","x0":0.15,"y0":0.15,"x1":0.55,"y1":0.55,"f":"N","h":1.0},{"p":"pa","r":"Balcón izq.","g":"balc2","t":"silla_ext","x0":2.95,"y0":0.3,"x1":3.4,"y1":0.75,"f":"E"},{"p":"pa","r":"Balcón izq.","g":"balc2","t":"mesita","x0":3.45,"y0":0.33,"x1":3.85,"y1":0.73,"f":"E"},{"p":"pa","r":"Balcón der.","g":"balc3","t":"planta","x0":11.35,"y0":0.15,"x1":11.75,"y1":0.55,"f":"N","h":1.0},{"p":"pa","r":"Balcón der.","g":"balc4","t":"silla_ext","x0":10.25,"y0":0.3,"x1":10.7,"y1":0.75,"f":"W"},{"p":"pa","r":"Balcón der.","g":"balc4","t":"mesita","x0":9.8,"y0":0.33,"x1":10.2,"y1":0.73,"f":"W"},{"p":"pb","r":"Estar - Comedor","g":"comedor","t":"alfombra","x0":4.65,"y0":1.0,"x1":7.25,"y1":3.4,"f":"N","obs":false,"estilo":"salvia"},{"p":"pa","r":"Suite","g":"cama3","t":"alfombra","x0":5.0,"y0":3.55,"x1":6.9,"y1":5.75,"f":"E","obs":false,"estilo":"lino"},{"p":"pa","r":"Dormitorio","g":"camas","t":"alfombra","x0":0.55,"y0":4.2,"x1":1.9,"y1":5.1,"f":"E","obs":false,"estilo":"salvia"},{"p":"pb","r":"Estar - Comedor","g":"living","t":"libros","x0":1.45,"y0":2.0,"x1":1.75,"y1":2.3,"f":"E","obs":false,"z":0.4},{"p":"pb","r":"Estar - Comedor","g":"living","t":"jarron","x0":1.55,"y0":2.55,"x1":1.85,"y1":2.85,"f":"E","obs":false,"z":0.4},{"p":"pb","r":"Estar - Comedor","g":"comedor","t":"frutero","x0":5.75,"y0":2.0,"x1":6.15,"y1":2.4,"f":"N","obs":false,"z":0.75},{"p":"pb","r":"Estar","g":"aparador","t":"libros_fila","x0":0.75,"y0":5.75,"x1":1.3,"y1":6.0,"f":"S","obs":false,"z":0.75},{"p":"pb","r":"Estar","g":"aparador","t":"jarron","x0":1.5,"y0":5.75,"x1":1.8,"y1":6.05,"f":"S","obs":false,"z":0.75,"ramas":true},{"p":"pb","r":"Quincho","g":"cocina","t":"frutero","x0":11.3,"y0":1.5,"x1":11.65,"y1":1.85,"f":"W","obs":false,"z":0.9},{"p":"pa","r":"Sala","g":"living2","t":"jarron","x0":5.55,"y0":1.5,"x1":5.8,"y1":1.75,"f":"S","obs":false,"z":0.4},{"p":"pa","r":"Sala","g":"living2","t":"libros","x0":6.0,"y0":1.48,"x1":6.3,"y1":1.78,"f":"S","obs":false,"z":0.4},{"p":"pa","r":"Circulación","g":"aparador2","t":"libros_fila","x0":0.5,"y0":2.75,"x1":1.05,"y1":3.0,"f":"S","obs":false,"z":0.75},{"p":"pa","r":"Suite","g":"cama3","t":"libros","x0":4.105,"y0":5.55,"x1":4.3,"y1":5.75,"f":"E","obs":false,"z":0.5,"pocos":true}]</script>
@@ -341,6 +353,8 @@ function caja(g, w, h, d, x, y0, z, mat, sombra = true) {
 const interiorEn = (plan, x, y) => plan.cuartos.find((c) => !c.ext && x > c.x && x < c.x + c.w && y > c.y && y < c.y + c.l);
 
 // ---------------------------------------------------------------- muros con aberturas
+const OBST = { pb: [], pa: [] }, LIMITE = {};     // rectángulos del plano que no se pueden atravesar
+const bloquea = (clave, x0, y0, x1, y1) => OBST[clave].push([Math.min(x0, x1), Math.min(y0, y1), Math.max(x0, x1), Math.max(y0, y1)]);
 function muros(plan, g, fx) {
   const interiores = plan.cuartos.filter((c) => !c.ext);
   const lineas = { h: new Map(), v: new Map() };
@@ -368,6 +382,7 @@ function muros(plan, g, fx) {
         const tramo = (s, e, y0, alto) => {
           if (e - s < 1e-3 || alto <= 0) return;
           const mid = (s + e) / 2, len = e - s;
+          if (y0 < 1.0) { if (m === "h") bloquea(plan.clave, s, k - T / 2, e, k + T / 2); else bloquea(plan.clave, k - T / 2, s, k + T / 2, e); }
           if (m === "h") caja(g, len, alto, T, mid, y0, -k, matMuro); else caja(g, T, alto, len, k, y0, -mid, matMuro);
           if (y0 + alto >= H - 1e-6) { // canto en la cara superior (corte de casa de muñecas)
             if (m === "h") caja(g, len, 0.012, T + 0.002, mid, H, -k, matCanto, false);
@@ -376,10 +391,11 @@ function muros(plan, g, fx) {
         };
         for (const o of ops) {
           tramo(cur, o.a, 0, H);
-          if (o.kind === "puerta") { tramo(o.a, o.b, PUERTA_ALTO, H - PUERTA_ALTO); hoja(g, o); }
+          if (o.kind === "puerta") { tramo(o.a, o.b, PUERTA_ALTO, H - PUERTA_ALTO); hoja(g, o, plan.clave); }
           if (o.kind === "ventana") {
             tramo(o.a, o.b, 0, o.ante); tramo(o.a, o.b, o.ante + o.alto, H - o.ante - o.alto);
             vidrio(g, o, m, k); cortinas(plan, g, o);
+            if (o.ante < 1.0) { if (m === "h") bloquea(plan.clave, o.a, k - T / 2, o.b, k + T / 2); else bloquea(plan.clave, k - T / 2, o.a, k + T / 2, o.b); }
           }
           if (m === "h" && o.kind !== "puerta") haz(plan, fx, o);
           cur = o.b;
@@ -391,15 +407,17 @@ function muros(plan, g, fx) {
 }
 
 // hoja de puerta de roble abierta 90° hacia el lado indicado ("+" = hacia +y o +x del plano)
-function hoja(g, p) {
+function hoja(g, p, clave) {
   const s = p.abre === "-" ? -1 : 1, fin = p.bis === "fin";
   if (p.m === "h") {
     const hx = fin ? p.x + p.w / 2 - 0.02 : p.x - p.w / 2 + 0.02, zc = -(p.y + s * (T / 2 + p.w / 2));
     caja(g, 0.04, PUERTA_ALTO - 0.02, p.w, hx, 0, zc, matPuerta);
+    bloquea(clave, hx - 0.03, p.y + s * T / 2, hx + 0.03, p.y + s * (T / 2 + p.w));
     for (const d of [-1, 1]) caja(g, 0.02, 0.02, 0.12, hx + d * 0.035, 1.0, -(p.y + s * (T / 2 + p.w - 0.1)), M.negro, false);
   } else {
     const hy = fin ? p.y + p.w / 2 - 0.02 : p.y - p.w / 2 + 0.02, xc = p.x + s * (T / 2 + p.w / 2);
     caja(g, p.w, PUERTA_ALTO - 0.02, 0.04, xc, 0, -hy, matPuerta);
+    bloquea(clave, p.x + s * T / 2, hy - 0.03, p.x + s * (T / 2 + p.w), hy + 0.03);
     for (const d of [-1, 1]) caja(g, 0.12, 0.02, 0.02, xc + s * (p.w / 2 - 0.1), 1.0, -hy + d * 0.035, M.negro, false);
   }
 }
@@ -691,6 +709,7 @@ function amueblar(clave, grupo) {
     const W = vertical ? p.y1 - p.y0 : p.x1 - p.x0, D = vertical ? p.x1 - p.x0 : p.y1 - p.y0;
     const g = new THREE.Group();
     PIEZA[p.t](g, W, D, p);
+    if (p.obs !== false) bloquea(clave, p.x0, p.y0, p.x1, p.y1);
     if (LUZ[p.t]) {
       const l = new THREE.PointLight(0xffb468, 0, 5.5, 2);
       l.position.y = LUZ[p.t][0]; l.userData.i = LUZ[p.t][1]; l.visible = false;
@@ -747,6 +766,7 @@ function construir(plan) {
     sp.position.set(c.x + c.w / 2 + (c.dx || 0), 3.2, -(c.y + c.l / 2 + (c.dy || 0)));
     etq.add(sp);
   }
+  LIMITE[plan.clave] = [x0 - 1.5, y0 - 1.5, x1 + 1.5, y1 + 1.5];
   muros(plan, est, fx);
   amueblar(plan.clave, mue);
   fusionar(est); fusionar(mue);
@@ -802,26 +822,35 @@ function limites(nombre) {
   else Object.assign(controls, { minDistance: 3, maxDistance: 80, minPolarAngle: 0, maxPolarAngle: Math.PI / 2 - 0.05, panSpeed: 1 });
 }
 function visibilidad() {
-  pb.g.visible = modo !== "pa";
-  pa.g.visible = modo === "ambas" || modo === "pa";
-  for (const p of [pb, pa]) p.etq.visible = etqOn && modo !== "interior";
+  const dentro = modo === "recorrer" || modo === "visita";
+  pb.g.visible = dentro ? plantaActiva === "pb" : modo !== "pa";
+  pa.g.visible = dentro ? plantaActiva === "pa" : modo === "ambas" || modo === "pa";
+  for (const p of [pb, pa]) p.etq.visible = etqOn && modo !== "interior" && !dentro;
+  if (!dentro) letrero(null);
   renderer.shadowMap.needsUpdate = true;
 }
 function viaje(nombre, dur = 2.0) {
+  const desdeDentro = modo === "recorrer" || modo === "visita";
+  if (desdeDentro) {                     // sale del recorrido: apunta adonde se estaba mirando
+    controls.target.copy(camera.position).addScaledVector(camera.getWorldDirection(new THREE.Vector3()), 2);
+    paseo = null; visita = null; letrero(null); elFundido.style.opacity = "0";
+  }
   const d = VISTAS[nombre]();
   const p0 = camera.position.clone(), p1 = d.pos;
   let c1 = p0.clone().lerp(p1, 1 / 3), c2 = p0.clone().lerp(p1, 2 / 3);
   if (nombre === "interior") {           // baja por delante de la casa y entra por los vanos del frente
     c1 = V(lerp(p0.x, p1.x, 0.5), p0.y * 0.55, p0.z + 2);
     c2 = V(p1.x - 0.4, p1.y + 0.5, p1.z + 5.5);
+  } else if (desdeDentro) {              // sube atravesando el cielorraso
+    c1 = p0.clone().add(V(0, 4, 0)); c2 = p1.clone().lerp(p0, 0.3).add(V(0, 3, 0));
   } else if (modo === "interior") {      // sale por el frente y sube
     c1 = V(p0.x - 0.4, p0.y + 0.5, p0.z + 5.5);
     c2 = V(lerp(p0.x, p1.x, 0.5), p1.y * 0.55, p1.z + 2);
   }
   const previo = modo;
   modo = nombre;
-  for (const id of ["ambas", "pb", "pa", "interior"]) document.getElementById("b-" + id).classList.toggle("on", id === nombre);
-  pb.g.visible = true; if (nombre === "ambas" || nombre === "pa" || previo === "ambas" || previo === "pa") pa.g.visible = true;
+  marcar(nombre);
+  pb.g.visible = true; if (nombre === "ambas" || nombre === "pa" || previo === "ambas" || previo === "pa" || desdeDentro) pa.g.visible = true;
   for (const p of [pb, pa]) p.etq.visible = etqOn && nombre !== "interior";
   controls.enabled = false;
   tween = { u: 0, dur, p0, c1, c2, p1, t0: controls.target.clone(), t1: d.tgt, f0: camera.fov, f1: d.fov,
@@ -841,9 +870,180 @@ function avanzar(dt) {
 }
 
 let intro = setTimeout(() => viaje("interior", 5.5), 2400);
-const elegir = (n) => () => { clearTimeout(intro); viaje(n); };
+const elegir = (n) => () => { clearTimeout(intro); if (modo === "recorrer" && (n === "pb" || n === "pa")) recorrer(n); else viaje(n); };
 for (const n of ["ambas", "pb", "pa", "interior"]) document.getElementById("b-" + n).onclick = elegir(n);
 renderer.domElement.addEventListener("pointerdown", () => { if (tween) tween.u = 1 - 1e-6; });
+// ===================================================================== recorrer y visita guiada
+// Todo en coordenadas del plano de cada planta (x, y en metros); la cámara va a 1,60 m (altura de los ojos).
+const OJOS = 1.6, RADIO = 0.22;
+const OFF = { pb: 0, pa: SEP };
+const PLANES = { pb: PB, pa: PA };
+const choca = (clave, x, y, r = RADIO) => {
+  const L = LIMITE[clave];
+  if (x < L[0] || y < L[1] || x > L[2] || y > L[3]) return true;
+  for (const [a, b, c, d] of OBST[clave]) {
+    const dx = Math.max(a - x, 0, x - c), dy = Math.max(b - y, 0, y - d);
+    if (dx * dx + dy * dy < r * r) return true;
+  }
+  return false;
+};
+const nombreEn = (clave, x, y) => {
+  const c = PLANES[clave].cuartos.find((q) => x > q.x && x < q.x + q.w && y > q.y && y < q.y + q.l);
+  return c ? c.n : "Exterior";
+};
+const elLetrero = document.getElementById("letrero"), elTexto = document.getElementById("letrero-texto"), elAyuda = document.getElementById("letrero-ayuda");
+const elFundido = document.getElementById("fundido");
+function letrero(texto, ayuda = "") {
+  if (texto === null) { elLetrero.classList.remove("ver"); return; }
+  if (elTexto.textContent !== texto) elTexto.textContent = texto;
+  if (elAyuda.textContent !== ayuda) elAyuda.textContent = ayuda;
+  elLetrero.classList.add("ver");
+}
+let plantaActiva = "pb", paseo = null, visita = null, fundido = 0, finVisita = 0;
+const teclas = new Set();
+const AYUDA = "Flechas o W A S D: caminar · arrastrar el ratón: mirar · Mayús: más rápido";
+const INICIO = { pb: { x: 4.1, y: 0.8, yaw: 0.35, pitch: -0.1 }, pa: { x: 10.6, y: 3.7, yaw: Math.PI / 2, pitch: -0.08 } };
+
+function marcar(nombre) {
+  for (const id of ["ambas", "pb", "pa", "interior", "recorrer", "visita"]) document.getElementById("b-" + id).classList.toggle("on", id === nombre);
+}
+function poseActual() {
+  const d = camera.getWorldDirection(new THREE.Vector3());
+  return { x: camera.position.x - OFF[plantaActiva], y: -camera.position.z, yaw: Math.atan2(-d.x, -d.z), pitch: Math.asin(THREE.MathUtils.clamp(d.y, -1, 1)) };
+}
+function recorrer(clave = modo === "pa" ? "pa" : "pb", pose = null, suave = true) {
+  clearTimeout(intro); tween = null; visita = null;
+  if (suave) fundido = 1;
+  const P = pose || INICIO[clave];
+  plantaActiva = clave;
+  paseo = { x: P.x, y: P.y, yaw: P.yaw, pitch: Math.max(-1.2, Math.min(1.2, P.pitch)) };
+  modo = "recorrer"; marcar("recorrer");
+  controls.enabled = false;
+  camera.fov = 70; camera.updateProjectionMatrix();
+  visibilidad(); aplicarPaseo();
+}
+function aplicarPaseo() {
+  camera.position.set(paseo.x + OFF[plantaActiva], OJOS, -paseo.y);
+  camera.rotation.set(paseo.pitch, paseo.yaw, 0, "YXZ");
+}
+function caminar(dt) {
+  let f = 0, s = 0;
+  if (teclas.has("ArrowUp") || teclas.has("KeyW")) f += 1;
+  if (teclas.has("ArrowDown") || teclas.has("KeyS")) f -= 1;
+  if (teclas.has("ArrowRight") || teclas.has("KeyD")) s += 1;
+  if (teclas.has("ArrowLeft") || teclas.has("KeyA")) s -= 1;
+  if (f || s) {
+    const v = (teclas.has("ShiftLeft") || teclas.has("ShiftRight") ? 2.6 : 1.3) * dt / Math.hypot(f, s);
+    const sy = Math.sin(paseo.yaw), cy = Math.cos(paseo.yaw);
+    const dx = (-sy * f + cy * s) * v, dy = (cy * f + sy * s) * v;
+    // se desliza a lo largo de paredes y muebles: cada eje se prueba por separado
+    if (!choca(plantaActiva, paseo.x + dx, paseo.y)) paseo.x += dx;
+    if (!choca(plantaActiva, paseo.x, paseo.y + dy)) paseo.y += dy;
+  }
+  aplicarPaseo();
+  const aqui = nombreEn(plantaActiva, paseo.x, paseo.y);
+  letrero(performance.now() < finVisita ? `Fin de la visita · ${aqui}` : aqui, AYUDA);
+}
+let arrastre = null;
+renderer.domElement.addEventListener("pointerdown", (e) => {
+  if (modo === "visita") { recorrer(plantaActiva, poseActual(), false); }
+  if (modo === "recorrer") { arrastre = { x: e.clientX, y: e.clientY }; renderer.domElement.setPointerCapture(e.pointerId); }
+});
+renderer.domElement.addEventListener("pointermove", (e) => {
+  if (!arrastre || modo !== "recorrer") return;
+  paseo.yaw += (e.clientX - arrastre.x) * 0.0045;
+  paseo.pitch = Math.max(-1.2, Math.min(1.2, paseo.pitch + (e.clientY - arrastre.y) * 0.0045));
+  arrastre = { x: e.clientX, y: e.clientY };
+});
+renderer.domElement.addEventListener("pointerup", () => { arrastre = null; });
+const MOVER = ["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "KeyW", "KeyA", "KeyS", "KeyD", "ShiftLeft", "ShiftRight"];
+window.addEventListener("keydown", (e) => {
+  if (!MOVER.includes(e.code)) return;
+  if (modo === "visita" && !e.code.startsWith("Shift")) recorrer(plantaActiva, poseActual(), false);
+  if (modo === "recorrer") { teclas.add(e.code); e.preventDefault(); }
+});
+window.addEventListener("keyup", (e) => teclas.delete(e.code));
+window.addEventListener("blur", () => teclas.clear());
+
+// visita guiada: 30 s. Puntos [x, y, mirar x, mirar y, altura de la mirada, segundo, nombre]
+const RUTA_PB = [
+  [5.9, -1.45, 5.0, 2.0, 1.2, 0.0, "Acceso principal"],
+  [5.6, -0.3, 3.0, 2.4, 1.0, 1.8, "Estar - Comedor"],
+  [4.2, 1.6, 1.5, 2.6, 0.8, 3.6, null],
+  [4.0, 3.9, 1.8, 5.7, 1.0, 5.4, "Estar"],
+  [7.35, 3.8, 6.9, 5.6, 0.8, 7.2, "Baño 1"],
+  [8.6, 3.7, 10.5, 3.6, 1.5, 8.6, "Escalera"],
+  [9.6, 3.9, 9.1, 5.8, 1.0, 10.0, "Lavamanos y Baño 2"],
+  [7.4, 3.4, 8.0, 1.6, 1.0, 11.0, null],
+  [7.35, 2.2, 9.5, 1.4, 1.0, 11.8, null],
+  [8.9, 1.3, 10.6, 2.2, 1.0, 12.8, "Quincho · cocina"],
+  [10.0, 1.0, 11.3, 0.9, 1.1, 14.2, null],
+];
+const RUTA_PA = [
+  [10.9, 3.9, 8.6, 3.4, 1.3, 15.2, "Acceso planta alta"],
+  [8.6, 3.9, 8.6, 5.7, 1.0, 16.6, "Baño"],
+  [8.4, 3.6, 6.0, 3.9, 0.9, 18.0, "Suite"],
+  [6.7, 3.55, 5.0, 4.8, 0.7, 19.3, null],
+  [7.75, 3.6, 8.9, 2.9, 1.1, 20.0, "Acceso planta alta"],
+  [8.6, 3.3, 8.6, 1.6, 1.0, 20.8, "Mini cocina"],
+  [9.0, 2.0, 11.3, 1.9, 1.0, 22.0, null],
+  [8.9, 1.8, 9.3, 0.4, 0.8, 23.2, "Balcón"],
+  [7.2, 1.9, 5.0, 1.4, 0.7, 24.4, "Sala"],
+  [6.85, 1.05, 5.5, 1.9, 0.7, 24.95, null],
+  [5.95, 0.95, 5.9, 2.8, 0.7, 25.5, null],
+  [4.4, 1.7, 2.0, 1.5, 1.0, 26.3, null],
+  [3.2, 2.2, 1.9, 0.5, 1.1, 27.1, "Circulación"],
+  [3.4, 2.6, 3.4, 4.5, 1.0, 28.0, "Dormitorio"],
+  [2.7, 4.3, 0.9, 4.6, 0.6, 29.2, null],
+  [2.6, 4.6, 0.6, 5.6, 0.7, 30.0, null],
+];
+const DURACION = 30, CAMBIO = 14.7;   // a los 14,7 s pasa a la planta alta (con un fundido)
+function tramoRuta(ruta, clave) {
+  const off = OFF[clave];
+  return {
+    ruta, clave,
+    pos: new THREE.CatmullRomCurve3(ruta.map((p) => V(p[0] + off, OJOS, -p[1])), false, "centripetal"),
+    mira: new THREE.CatmullRomCurve3(ruta.map((p) => V(p[2] + off, p[4], -p[3])), false, "centripetal"),
+  };
+}
+const TRAMOS = [tramoRuta(RUTA_PB, "pb"), tramoRuta(RUTA_PA, "pa")];
+function enRuta(tr, t) {
+  const r = tr.ruta, n = r.length;
+  t = Math.max(r[0][5], Math.min(r[n - 1][5], t));
+  let i = 0;
+  while (i < n - 2 && t >= r[i + 1][5]) i++;
+  const fr = (t - r[i][5]) / (r[i + 1][5] - r[i][5]);
+  const u = (i + fr) / (n - 1);
+  let j = fr > 0.5 ? i + 1 : i;
+  while (j > 0 && !r[j][6]) j--;
+  return { pos: tr.pos.getPoint(u), mira: tr.mira.getPoint(u), nombre: r[j][6] };
+}
+function visitaGuiada() {
+  clearTimeout(intro); tween = null; paseo = null;
+  visita = { t: 0 };
+  modo = "visita"; marcar("visita");
+  controls.enabled = false;
+  camera.fov = 65; camera.updateProjectionMatrix();
+  plantaActiva = "pb"; visibilidad();
+}
+function guiar(dt) {
+  visita.t += dt;
+  const t = visita.t, clave = t < CAMBIO ? "pb" : "pa";
+  if (clave !== plantaActiva) { plantaActiva = clave; visibilidad(); }
+  const p = enRuta(TRAMOS[clave === "pb" ? 0 : 1], t);
+  camera.position.copy(p.pos); camera.lookAt(p.mira);
+  // fundido al empezar y al "subir la escalera"
+  elFundido.style.opacity = String(Math.max(fundido, t < 0.6 ? 1 - t / 0.6 : 0, Math.max(0, 1 - Math.abs(t - CAMBIO) / 0.6)));
+  const subiendo = Math.abs(t - CAMBIO) < 0.6;
+  letrero(subiendo ? "Subiendo a la planta alta" : p.nombre, `Visita guiada · ${Math.min(DURACION, Math.ceil(t))} / ${DURACION} s`);
+  if (t >= DURACION) {   // termina en el dormitorio y deja seguir caminando
+    recorrer("pa", poseActual(), false);
+    finVisita = performance.now() + 4000;
+  }
+}
+document.getElementById("b-recorrer").onclick = () => recorrer(modo === "recorrer" ? plantaActiva : modo === "pa" ? "pa" : "pb");
+document.getElementById("b-visita").onclick = () => visitaGuiada();
+
 const bNoche = document.getElementById("b-noche");
 bNoche.onclick = () => {
   nocheObj = nocheObj ? 0 : 1;
@@ -868,8 +1068,11 @@ let acc = 0, cuadros = 0, lentos = 0;
 renderer.setAnimationLoop(() => {
   const dt = Math.min(reloj.getDelta(), 0.1);
   avanzar(dt);
+  if (modo === "recorrer" && paseo) caminar(dt);
+  else if (modo === "visita" && visita) guiar(dt);
+  if (fundido > 0) { fundido = Math.max(0, fundido - dt * 2.5); if (modo !== "visita") elFundido.style.opacity = String(fundido); }
   if (noche !== nocheObj) { noche = nocheObj > noche ? Math.min(1, noche + dt / 1.5) : Math.max(0, noche - dt / 1.5); aplicarLuz(easing(noche)); }
-  if (!tween) controls.update();
+  if (!tween && controls.enabled) controls.update();
   renderer.render(scene, camera);
   acc += dt; cuadros++;
   if (acc >= 1) {   // medidor y resolución adaptable
@@ -879,7 +1082,7 @@ renderer.setAnimationLoop(() => {
     acc = 0; cuadros = 0;
   }
 });
-window.__app = { camera, controls, viaje, info: () => renderer.info.render, ponerNoche: (k) => { nocheObj = noche = k; aplicarLuz(k); }, saltar: () => { if (tween) tween.u = 1 - 1e-6; } };
+window.__app = { camera, controls, viaje, recorrer, visitaGuiada, teclas, OBST, choca, TRAMOS, enRuta, get paseo() { return paseo; }, get modo() { return modo; }, get visita() { return visita; }, info: () => renderer.info.render, ponerNoche: (k) => { nocheObj = noche = k; aplicarLuz(k); }, saltar: () => { if (tween) tween.u = 1 - 1e-6; } };
 window.__listo = true;
 </script>
 <script>
