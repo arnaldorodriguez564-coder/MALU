@@ -5,17 +5,18 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Residencia tipo quinta · Modelo 3D</title>
 <style>
-  html, body { margin: 0; height: 100%; overflow: hidden; background: #e9eef0; font-family: Calibri, "Segoe UI", Arial, sans-serif; color: #1f2326; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #e8e1d4; font-family: Calibri, "Segoe UI", Arial, sans-serif; color: #1f2326; }
   #app { position: fixed; inset: 0; }
-  #panel { position: fixed; top: 16px; left: 16px; background: rgba(255,255,255,.94); border-radius: 12px; padding: 14px 16px; box-shadow: 0 4px 18px rgba(0,0,0,.12); max-width: 300px; }
+  #panel { position: fixed; top: 16px; left: 16px; background: rgba(255,255,255,.93); border-radius: 12px; padding: 14px 16px; box-shadow: 0 4px 18px rgba(0,0,0,.14); max-width: 310px; }
   #panel h1 { font-family: Cambria, Georgia, serif; font-size: 19px; margin: 0 0 4px; }
   #panel p { font-size: 13px; margin: 0 0 10px; color: #4a5a61; line-height: 1.35; }
   .row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
   button { font: inherit; font-size: 13px; border: 1px solid #c9d3d6; background: #fff; border-radius: 8px; padding: 6px 10px; cursor: pointer; color: #1f2326; }
   button.on { background: #c2562d; border-color: #c2562d; color: #fff; }
   button:focus-visible { outline: 2px solid #2f6f73; outline-offset: 2px; }
-  #legend { font-size: 12px; color: #4a5a61; line-height: 1.5; }
-  .sw { display: inline-block; width: 11px; height: 11px; border-radius: 3px; vertical-align: -1px; margin-right: 4px; }
+  #legend { font-size: 12px; color: #4a5a61; line-height: 1.55; }
+  .sw { display: inline-block; width: 11px; height: 11px; border-radius: 3px; vertical-align: -1px; margin-right: 4px; border: 1px solid rgba(0,0,0,.12); }
+  #fps { position: fixed; right: 12px; bottom: 10px; font-size: 12px; color: #4a5a61; background: rgba(255,255,255,.75); border-radius: 6px; padding: 3px 7px; }
   #err { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; text-align: center; padding: 24px; font-size: 16px; }
 </style>
 </head>
@@ -23,30 +24,29 @@
 <div id="app"></div>
 <div id="panel">
   <h1>Residencia tipo quinta</h1>
-  <p>Modelo a escala de las láminas A-01 y A-02. Muros de 2,70 m, sin techo. Amueblado en estilo escandinavo cálido. Arrastra para girar, rueda para acercar, clic derecho para desplazar.</p>
-  <div class="row" role="group" aria-label="Plantas visibles">
-    <button id="b-ambas" class="on">Ambas plantas</button>
+  <p>Modelo a escala de las láminas A-01 y A-02, muros de 2,70 m. Empieza desde arriba y entra al salón. Arrastra para girar, rueda para acercar, clic derecho para desplazar.</p>
+  <div class="row" role="group" aria-label="Cámara">
+    <button id="b-ambas" class="on">Vista aérea</button>
+    <button id="b-interior">Interior del salón</button>
+    <button id="b-noche" aria-pressed="false">Noche</button>
+  </div>
+  <div class="row" role="group" aria-label="Plantas">
     <button id="b-pb">Planta baja</button>
     <button id="b-pa">Planta alta</button>
-  </div>
-  <div class="row">
     <button id="b-etq" class="on" aria-pressed="true">Etiquetas</button>
     <button id="b-mue" class="on" aria-pressed="true">Muebles</button>
-    <button id="b-vista">Vista inicial</button>
   </div>
   <div id="legend">
-    <span class="sw" style="background:#d9cbb4"></span>Social
-    <span class="sw" style="background:#b98b5e;margin-left:8px"></span>Dormitorios
-    <span class="sw" style="background:#a9c7c9;margin-left:8px"></span>Baños<br>
-    <span class="sw" style="background:#e3d9c6"></span>Cocina / quincho
-    <span class="sw" style="background:#9aa5a9;margin-left:8px"></span>Balcón<br>
-    <span class="sw" style="background:#9fd3e0"></span>Vidrio
-    <span class="sw" style="background:#8a5a33;margin-left:8px"></span>Puerta
+    <span class="sw" style="background:#d7b98f"></span>Piso de roble claro
+    <span class="sw" style="background:#f1ede6;margin-left:8px"></span>Paredes<br>
+    <span class="sw" style="background:#a9c4a4"></span>Cocina verde salvia
+    <span class="sw" style="background:#e9e1d2;margin-left:8px"></span>Cortinas de lino
   </div>
 </div>
+<div id="fps"></div>
 <div id="err">No se pudo cargar Three.js desde el CDN. Revisa la conexión a internet y recarga la página.</div>
 
-<script type="application/json" id="muebles-datos">[{"p":"pb","r":"Estar - Comedor","g":"living","t":"alfombra","x0":0.55,"y0":1.15,"x1":3.45,"y1":3.65,"f":"E","obs":false},{"p":"pb","r":"Estar - Comedor","g":"living","t":"sofa","x0":0.075,"y0":1.3,"x1":0.975,"y1":3.5,"f":"E"},{"p":"pb","r":"Estar - Comedor","g":"living","t":"mesa_centro","x0":1.4,"y0":1.8,"x1":2.0,"y1":3.0,"f":"E"},{"p":"pb","r":"Estar - Comedor","g":"living","t":"sillon","x0":2.5,"y0":1.55,"x1":3.3,"y1":2.35,"f":"W"},{"p":"pb","r":"Estar - Comedor","g":"living","t":"sillon","x0":2.5,"y0":2.45,"x1":3.3,"y1":3.25,"f":"W"},{"p":"pb","r":"Estar - Comedor","g":"living","t":"lampara_pie","x0":0.15,"y0":3.6,"x1":0.5,"y1":3.95,"f":"E"},{"p":"pb","r":"Estar - Comedor","g":"planta1","t":"planta","x0":0.15,"y0":0.15,"x1":0.6,"y1":0.6,"f":"N","h":1.4},{"p":"pb","r":"Estar - Comedor","g":"comedor","t":"mesa_comedor","x0":5.05,"y0":1.75,"x1":6.85,"y1":2.65,"f":"N"},{"p":"pb","r":"Estar - Comedor","g":"comedor","t":"silla","x0":5.125,"y0":1.25,"x1":5.575,"y1":1.7,"f":"N"},{"p":"pb","r":"Estar - Comedor","g":"comedor","t":"silla","x0":5.725,"y0":1.25,"x1":6.175,"y1":1.7,"f":"N"},{"p":"pb","r":"Estar - Comedor","g":"comedor","t":"silla","x0":6.325,"y0":1.25,"x1":6.775,"y1":1.7,"f":"N"},{"p":"pb","r":"Estar - Comedor","g":"comedor","t":"silla","x0":5.125,"y0":2.7,"x1":5.575,"y1":3.15,"f":"S"},{"p":"pb","r":"Estar - Comedor","g":"comedor","t":"silla","x0":5.725,"y0":2.7,"x1":6.175,"y1":3.15,"f":"S"},{"p":"pb","r":"Estar - Comedor","g":"comedor","t":"silla","x0":6.325,"y0":2.7,"x1":6.775,"y1":3.15,"f":"S"},{"p":"pb","r":"Estar - Comedor","g":"comedor","t":"colgante","x0":5.75,"y0":2.0,"x1":6.15,"y1":2.4,"f":"N","obs":false},{"p":"pb","r":"Estar","g":"aparador","t":"aparador","x0":0.6,"y0":5.675,"x1":2.4,"y1":6.075,"f":"S"},{"p":"pb","r":"Estar","g":"aparador","t":"lampara_mesa","x0":2.0,"y0":5.75,"x1":2.3,"y1":6.05,"f":"S","obs":false,"z":0.75},{"p":"pb","r":"Estar","g":"planta2","t":"planta","x0":0.15,"y0":5.65,"x1":0.5,"y1":6.0,"f":"S","h":1.1},{"p":"pb","r":"Estar","g":"planta3","t":"planta","x0":5.65,"y0":5.65,"x1":6.05,"y1":6.05,"f":"S","h":1.6},{"p":"pb","r":"Quincho","g":"cocina","t":"heladera","x0":9.05,"y0":2.025,"x1":9.75,"y1":2.625,"f":"S","run":"k1a"},{"p":"pb","r":"Quincho","g":"cocina","t":"bajo_pileta","x0":10.35,"y0":2.025,"x1":11.15,"y1":2.625,"f":"S","run":"k1a"},{"p":"pb","r":"Quincho","g":"cocina","t":"bajo_coccion","x0":9.75,"y0":2.025,"x1":10.35,"y1":2.625,"f":"S","run":"k1a"},{"p":"pb","r":"Quincho","g":"cocina","t":"bajo","x0":11.15,"y0":2.025,"x1":11.775,"y1":2.625,"f":"S","run":"k1a"},{"p":"pb","r":"Quincho","g":"cocina","t":"bajo","x0":11.175,"y0":1.3,"x1":11.775,"y1":2.025,"f":"W","run":"k1b"},{"p":"pb","r":"Quincho","g":"cocina","t":"churrasquera","x0":11.175,"y0":0.3,"x1":11.775,"y1":1.3,"f":"W","run":"k1b"},{"p":"pb","r":"Quincho","g":"cocina","t":"alacena","x0":9.75,"y0":2.275,"x1":11.775,"y1":2.625,"f":"S","obs":false},{"p":"pb","r":"Quincho","g":"cocina","t":"campana","x0":9.75,"y0":2.175,"x1":10.35,"y1":2.625,"f":"S","obs":false},{"p":"pb","r":"Baño 1","g":"san1","t":"inodoro","x0":6.275,"y0":5.63,"x1":6.975,"y1":6.05,"f":"E"},{"p":"pb","r":"Baño 1","g":"san2","t":"inodoro","x0":6.275,"y0":4.88,"x1":6.975,"y1":5.3,"f":"E"},{"p":"pb","r":"Lav.","g":"san3","t":"lavabo","x0":8.75,"y0":5.625,"x1":9.3,"y1":6.075,"f":"S"},{"p":"pb","r":"Baño 2","g":"san4","t":"inodoro","x0":11.075,"y0":5.63,"x1":11.775,"y1":6.05,"f":"W"},{"p":"pb","r":"Baño 2","g":"san5","t":"inodoro","x0":11.075,"y0":4.88,"x1":11.775,"y1":5.3,"f":"W"},{"p":"pa","r":"Dormitorio","g":"camas","t":"cama","x0":0.075,"y0":5.175,"x1":1.975,"y1":6.075,"f":"E"},{"p":"pa","r":"Dormitorio","g":"camas","t":"cama","x0":0.075,"y0":3.225,"x1":1.975,"y1":4.125,"f":"E"},{"p":"pa","r":"Dormitorio","g":"camas","t":"mesa_luz","x0":0.075,"y0":4.45,"x1":0.475,"y1":4.85,"f":"E"},{"p":"pa","r":"Dormitorio","g":"camas","t":"lampara_mesa","x0":0.125,"y0":4.5,"x1":0.425,"y1":4.8,"f":"E","obs":false,"z":0.5},{"p":"pa","r":"Dormitorio","g":"ropero1","t":"ropero","x0":3.305,"y0":4.675,"x1":3.905,"y1":6.075,"f":"W"},{"p":"pa","r":"Dormitorio","g":"planta4","t":"planta","x0":3.425,"y0":5.6,"x1":3.785,"y1":5.96,"f":"N","h":0.45,"obs":false,"z":2.1},{"p":"pa","r":"Circulación","g":"aparador2","t":"aparador","x0":0.4,"y0":2.675,"x1":1.6,"y1":3.075,"f":"S"},{"p":"pa","r":"Circulación","g":"aparador2","t":"lampara_mesa","x0":1.2,"y0":2.75,"x1":1.5,"y1":3.05,"f":"S","obs":false,"z":0.75},{"p":"pa","r":"Circulación","g":"planta5","t":"planta","x0":0.12,"y0":1.28,"x1":0.47,"y1":1.63,"f":"N","h":1.2},{"p":"pa","r":"Sala","g":"living2","t":"alfombra","x0":4.95,"y0":1.25,"x1":6.95,"y1":3.075,"f":"S","obs":false},{"p":"pa","r":"Sala","g":"living2","t":"sofa","x0":4.97,"y0":2.225,"x1":6.92,"y1":3.075,"f":"S"},{"p":"pa","r":"Sala","g":"living2","t":"mesa_centro","x0":5.45,"y0":1.4,"x1":6.45,"y1":1.85,"f":"S"},{"p":"pa","r":"Sala","g":"living2","t":"lampara_pie","x0":6.97,"y0":2.65,"x1":7.32,"y1":3.0,"f":"S"},{"p":"pa","r":"Sala","g":"planta6","t":"planta","x0":7.42,"y0":2.65,"x1":7.8,"y1":3.03,"f":"S","h":1.5},{"p":"pa","r":"Mini cocina","g":"cocina2","t":"bajo_pileta","x0":11.175,"y0":1.225,"x1":11.775,"y1":2.025,"f":"W","run":"k2"},{"p":"pa","r":"Mini cocina","g":"cocina2","t":"bajo_coccion","x0":11.175,"y0":2.025,"x1":11.775,"y1":2.625,"f":"W","run":"k2"},{"p":"pa","r":"Mini cocina","g":"cocina2","t":"alacena","x0":11.425,"y0":1.225,"x1":11.775,"y1":2.625,"f":"W","obs":false},{"p":"pa","r":"Suite","g":"cama3","t":"cama","x0":4.055,"y0":3.85,"x1":6.055,"y1":5.45,"f":"E"},{"p":"pa","r":"Suite","g":"cama3","t":"mesa_luz","x0":4.055,"y0":3.4,"x1":4.455,"y1":3.8,"f":"E"},{"p":"pa","r":"Suite","g":"cama3","t":"mesa_luz","x0":4.055,"y0":5.5,"x1":4.455,"y1":5.9,"f":"E"},{"p":"pa","r":"Suite","g":"cama3","t":"lampara_mesa","x0":4.105,"y0":3.45,"x1":4.405,"y1":3.75,"f":"E","obs":false,"z":0.5},{"p":"pa","r":"Suite","g":"cama3","t":"lampara_mesa","x0":4.105,"y0":5.55,"x1":4.405,"y1":5.85,"f":"E","obs":false,"z":0.5},{"p":"pa","r":"Suite","g":"ropero2","t":"ropero","x0":7.235,"y0":4.3,"x1":7.835,"y1":6.075,"f":"W"},{"p":"pa","r":"Baño","g":"san6","t":"lavabo","x0":9.0,"y0":5.625,"x1":9.6,"y1":6.075,"f":"S"},{"p":"pa","r":"Baño","g":"san7","t":"inodoro","x0":9.9,"y0":5.375,"x1":10.32,"y1":6.075,"f":"S"},{"p":"pa","r":"Baño","g":"san8","t":"ducha","x0":10.875,"y0":5.175,"x1":11.775,"y1":6.075,"f":"S"},{"p":"pa","r":"Balcón izq.","g":"balc1","t":"planta","x0":0.15,"y0":0.15,"x1":0.55,"y1":0.55,"f":"N","h":1.0},{"p":"pa","r":"Balcón izq.","g":"balc2","t":"silla_ext","x0":2.95,"y0":0.3,"x1":3.4,"y1":0.75,"f":"E"},{"p":"pa","r":"Balcón izq.","g":"balc2","t":"mesita","x0":3.45,"y0":0.33,"x1":3.85,"y1":0.73,"f":"E"},{"p":"pa","r":"Balcón der.","g":"balc3","t":"planta","x0":11.35,"y0":0.15,"x1":11.75,"y1":0.55,"f":"N","h":1.0},{"p":"pa","r":"Balcón der.","g":"balc4","t":"silla_ext","x0":10.25,"y0":0.3,"x1":10.7,"y1":0.75,"f":"W"},{"p":"pa","r":"Balcón der.","g":"balc4","t":"mesita","x0":9.8,"y0":0.33,"x1":10.2,"y1":0.73,"f":"W"}]</script>
+<script type="application/json" id="muebles-datos">[{"p":"pb","r":"Estar - Comedor","g":"living","t":"alfombra","x0":0.55,"y0":1.15,"x1":3.45,"y1":3.65,"f":"E","obs":false},{"p":"pb","r":"Estar - Comedor","g":"living","t":"sofa","x0":0.075,"y0":1.3,"x1":0.975,"y1":3.5,"f":"E"},{"p":"pb","r":"Estar - Comedor","g":"living","t":"mesa_centro","x0":1.4,"y0":1.8,"x1":2.0,"y1":3.0,"f":"E"},{"p":"pb","r":"Estar - Comedor","g":"living","t":"sillon","x0":2.5,"y0":1.55,"x1":3.3,"y1":2.35,"f":"W"},{"p":"pb","r":"Estar - Comedor","g":"living","t":"sillon","x0":2.5,"y0":2.45,"x1":3.3,"y1":3.25,"f":"W"},{"p":"pb","r":"Estar - Comedor","g":"living","t":"lampara_pie","x0":0.15,"y0":3.6,"x1":0.5,"y1":3.95,"f":"E"},{"p":"pb","r":"Estar - Comedor","g":"planta1","t":"planta","x0":0.15,"y0":0.15,"x1":0.6,"y1":0.6,"f":"N","h":1.4},{"p":"pb","r":"Estar - Comedor","g":"comedor","t":"mesa_comedor","x0":5.05,"y0":1.75,"x1":6.85,"y1":2.65,"f":"N"},{"p":"pb","r":"Estar - Comedor","g":"comedor","t":"silla","x0":5.125,"y0":1.25,"x1":5.575,"y1":1.7,"f":"N"},{"p":"pb","r":"Estar - Comedor","g":"comedor","t":"silla","x0":5.725,"y0":1.25,"x1":6.175,"y1":1.7,"f":"N"},{"p":"pb","r":"Estar - Comedor","g":"comedor","t":"silla","x0":6.325,"y0":1.25,"x1":6.775,"y1":1.7,"f":"N"},{"p":"pb","r":"Estar - Comedor","g":"comedor","t":"silla","x0":5.125,"y0":2.7,"x1":5.575,"y1":3.15,"f":"S"},{"p":"pb","r":"Estar - Comedor","g":"comedor","t":"silla","x0":5.725,"y0":2.7,"x1":6.175,"y1":3.15,"f":"S"},{"p":"pb","r":"Estar - Comedor","g":"comedor","t":"silla","x0":6.325,"y0":2.7,"x1":6.775,"y1":3.15,"f":"S"},{"p":"pb","r":"Estar - Comedor","g":"comedor","t":"colgante","x0":5.75,"y0":2.0,"x1":6.15,"y1":2.4,"f":"N","obs":false},{"p":"pb","r":"Estar","g":"aparador","t":"aparador","x0":0.6,"y0":5.675,"x1":2.4,"y1":6.075,"f":"S"},{"p":"pb","r":"Estar","g":"aparador","t":"lampara_mesa","x0":2.0,"y0":5.75,"x1":2.3,"y1":6.05,"f":"S","obs":false,"z":0.75},{"p":"pb","r":"Estar","g":"planta2","t":"planta","x0":0.15,"y0":5.65,"x1":0.5,"y1":6.0,"f":"S","h":1.1},{"p":"pb","r":"Estar","g":"planta3","t":"planta","x0":5.65,"y0":5.65,"x1":6.05,"y1":6.05,"f":"S","h":1.6},{"p":"pb","r":"Quincho","g":"cocina","t":"heladera","x0":9.05,"y0":2.025,"x1":9.75,"y1":2.625,"f":"S","run":"k1a"},{"p":"pb","r":"Quincho","g":"cocina","t":"bajo_pileta","x0":10.35,"y0":2.025,"x1":11.15,"y1":2.625,"f":"S","run":"k1a"},{"p":"pb","r":"Quincho","g":"cocina","t":"bajo_coccion","x0":9.75,"y0":2.025,"x1":10.35,"y1":2.625,"f":"S","run":"k1a"},{"p":"pb","r":"Quincho","g":"cocina","t":"bajo","x0":11.15,"y0":2.025,"x1":11.775,"y1":2.625,"f":"S","run":"k1a"},{"p":"pb","r":"Quincho","g":"cocina","t":"bajo","x0":11.175,"y0":1.3,"x1":11.775,"y1":2.025,"f":"W","run":"k1b"},{"p":"pb","r":"Quincho","g":"cocina","t":"churrasquera","x0":11.175,"y0":0.3,"x1":11.775,"y1":1.3,"f":"W","run":"k1b"},{"p":"pb","r":"Quincho","g":"cocina","t":"alacena","x0":9.75,"y0":2.275,"x1":11.775,"y1":2.625,"f":"S","obs":false},{"p":"pb","r":"Quincho","g":"cocina","t":"campana","x0":9.75,"y0":2.175,"x1":10.35,"y1":2.625,"f":"S","obs":false},{"p":"pb","r":"Baño 1","g":"san1","t":"inodoro","x0":6.275,"y0":5.63,"x1":6.975,"y1":6.05,"f":"E"},{"p":"pb","r":"Baño 1","g":"san2","t":"inodoro","x0":6.275,"y0":4.88,"x1":6.975,"y1":5.3,"f":"E"},{"p":"pb","r":"Lav.","g":"san3","t":"lavabo","x0":8.75,"y0":5.625,"x1":9.3,"y1":6.075,"f":"S"},{"p":"pb","r":"Baño 2","g":"san4","t":"inodoro","x0":11.075,"y0":5.63,"x1":11.775,"y1":6.05,"f":"W"},{"p":"pb","r":"Baño 2","g":"san5","t":"inodoro","x0":11.075,"y0":4.88,"x1":11.775,"y1":5.3,"f":"W"},{"p":"pa","r":"Dormitorio","g":"camas","t":"cama","x0":0.075,"y0":5.175,"x1":1.975,"y1":6.075,"f":"E"},{"p":"pa","r":"Dormitorio","g":"camas","t":"cama","x0":0.075,"y0":3.225,"x1":1.975,"y1":4.125,"f":"E"},{"p":"pa","r":"Dormitorio","g":"camas","t":"mesa_luz","x0":0.075,"y0":4.45,"x1":0.475,"y1":4.85,"f":"E"},{"p":"pa","r":"Dormitorio","g":"camas","t":"lampara_mesa","x0":0.125,"y0":4.5,"x1":0.425,"y1":4.8,"f":"E","obs":false,"z":0.5},{"p":"pa","r":"Dormitorio","g":"ropero1","t":"ropero","x0":3.305,"y0":4.675,"x1":3.905,"y1":6.075,"f":"W"},{"p":"pa","r":"Dormitorio","g":"planta4","t":"planta","x0":3.425,"y0":5.6,"x1":3.785,"y1":5.96,"f":"N","h":0.45,"obs":false,"z":2.1},{"p":"pa","r":"Circulación","g":"aparador2","t":"aparador","x0":0.4,"y0":2.675,"x1":1.6,"y1":3.075,"f":"S"},{"p":"pa","r":"Circulación","g":"aparador2","t":"lampara_mesa","x0":1.2,"y0":2.75,"x1":1.5,"y1":3.05,"f":"S","obs":false,"z":0.75},{"p":"pa","r":"Circulación","g":"planta5","t":"planta","x0":0.12,"y0":1.28,"x1":0.47,"y1":1.63,"f":"N","h":1.2},{"p":"pa","r":"Sala","g":"living2","t":"alfombra","x0":4.95,"y0":1.25,"x1":6.95,"y1":3.075,"f":"S","obs":false},{"p":"pa","r":"Sala","g":"living2","t":"sofa","x0":4.97,"y0":2.225,"x1":6.92,"y1":3.075,"f":"S"},{"p":"pa","r":"Sala","g":"living2","t":"mesa_centro","x0":5.45,"y0":1.4,"x1":6.45,"y1":1.85,"f":"S"},{"p":"pa","r":"Sala","g":"living2","t":"lampara_pie","x0":6.97,"y0":2.65,"x1":7.32,"y1":3.0,"f":"S"},{"p":"pa","r":"Sala","g":"planta6","t":"planta","x0":7.42,"y0":2.65,"x1":7.8,"y1":3.03,"f":"S","h":1.5},{"p":"pa","r":"Mini cocina","g":"cocina2","t":"bajo_pileta","x0":11.175,"y0":1.225,"x1":11.775,"y1":2.025,"f":"W","run":"k2"},{"p":"pa","r":"Mini cocina","g":"cocina2","t":"bajo_coccion","x0":11.175,"y0":2.025,"x1":11.775,"y1":2.625,"f":"W","run":"k2"},{"p":"pa","r":"Mini cocina","g":"cocina2","t":"alacena","x0":11.425,"y0":1.225,"x1":11.775,"y1":2.625,"f":"W","obs":false},{"p":"pa","r":"Suite","g":"cama3","t":"cama","x0":4.055,"y0":3.85,"x1":6.055,"y1":5.45,"f":"E"},{"p":"pa","r":"Suite","g":"cama3","t":"mesa_luz","x0":4.055,"y0":3.4,"x1":4.455,"y1":3.8,"f":"E"},{"p":"pa","r":"Suite","g":"cama3","t":"mesa_luz","x0":4.055,"y0":5.5,"x1":4.455,"y1":5.9,"f":"E"},{"p":"pa","r":"Suite","g":"cama3","t":"lampara_mesa","x0":4.105,"y0":3.45,"x1":4.405,"y1":3.75,"f":"E","obs":false,"z":0.5},{"p":"pa","r":"Suite","g":"cama3","t":"lampara_mesa","x0":4.105,"y0":5.55,"x1":4.405,"y1":5.85,"f":"E","obs":false,"z":0.5},{"p":"pa","r":"Suite","g":"ropero2","t":"ropero","x0":7.235,"y0":4.3,"x1":7.835,"y1":6.075,"f":"W"},{"p":"pa","r":"Baño","g":"san6","t":"lavabo","x0":9.0,"y0":5.625,"x1":9.6,"y1":6.075,"f":"S"},{"p":"pa","r":"Baño","g":"san7","t":"inodoro","x0":9.9,"y0":5.375,"x1":10.32,"y1":6.075,"f":"S"},{"p":"pa","r":"Baño","g":"san8","t":"ducha","x0":10.875,"y0":5.175,"x1":11.775,"y1":6.075,"f":"S"},{"p":"pa","r":"Balcón izq.","g":"balc1","t":"planta","x0":0.15,"y0":0.15,"x1":0.55,"y1":0.55,"f":"N","h":1.0},{"p":"pa","r":"Balcón izq.","g":"balc2","t":"silla_ext","x0":2.95,"y0":0.3,"x1":3.4,"y1":0.75,"f":"E"},{"p":"pa","r":"Balcón izq.","g":"balc2","t":"mesita","x0":3.45,"y0":0.33,"x1":3.85,"y1":0.73,"f":"E"},{"p":"pa","r":"Balcón der.","g":"balc3","t":"planta","x0":11.35,"y0":0.15,"x1":11.75,"y1":0.55,"f":"N","h":1.0},{"p":"pa","r":"Balcón der.","g":"balc4","t":"silla_ext","x0":10.25,"y0":0.3,"x1":10.7,"y1":0.75,"f":"W"},{"p":"pa","r":"Balcón der.","g":"balc4","t":"mesita","x0":9.8,"y0":0.33,"x1":10.2,"y1":0.73,"f":"W"},{"p":"pb","r":"Estar - Comedor","g":"comedor","t":"alfombra","x0":4.65,"y0":1.0,"x1":7.25,"y1":3.4,"f":"N","obs":false,"estilo":"salvia"},{"p":"pa","r":"Suite","g":"cama3","t":"alfombra","x0":5.0,"y0":3.55,"x1":6.9,"y1":5.75,"f":"E","obs":false,"estilo":"lino"},{"p":"pa","r":"Dormitorio","g":"camas","t":"alfombra","x0":0.55,"y0":4.2,"x1":1.9,"y1":5.1,"f":"E","obs":false,"estilo":"salvia"},{"p":"pb","r":"Estar - Comedor","g":"living","t":"libros","x0":1.45,"y0":2.0,"x1":1.75,"y1":2.3,"f":"E","obs":false,"z":0.4},{"p":"pb","r":"Estar - Comedor","g":"living","t":"jarron","x0":1.55,"y0":2.55,"x1":1.85,"y1":2.85,"f":"E","obs":false,"z":0.4},{"p":"pb","r":"Estar - Comedor","g":"comedor","t":"frutero","x0":5.75,"y0":2.0,"x1":6.15,"y1":2.4,"f":"N","obs":false,"z":0.75},{"p":"pb","r":"Estar","g":"aparador","t":"libros_fila","x0":0.75,"y0":5.75,"x1":1.3,"y1":6.0,"f":"S","obs":false,"z":0.75},{"p":"pb","r":"Estar","g":"aparador","t":"jarron","x0":1.5,"y0":5.75,"x1":1.8,"y1":6.05,"f":"S","obs":false,"z":0.75,"ramas":true},{"p":"pb","r":"Quincho","g":"cocina","t":"frutero","x0":11.3,"y0":1.5,"x1":11.65,"y1":1.85,"f":"W","obs":false,"z":0.9},{"p":"pa","r":"Sala","g":"living2","t":"jarron","x0":5.55,"y0":1.5,"x1":5.8,"y1":1.75,"f":"S","obs":false,"z":0.4},{"p":"pa","r":"Sala","g":"living2","t":"libros","x0":6.0,"y0":1.48,"x1":6.3,"y1":1.78,"f":"S","obs":false,"z":0.4},{"p":"pa","r":"Circulación","g":"aparador2","t":"libros_fila","x0":0.5,"y0":2.75,"x1":1.05,"y1":3.0,"f":"S","obs":false,"z":0.75},{"p":"pa","r":"Suite","g":"cama3","t":"libros","x0":4.105,"y0":5.55,"x1":4.3,"y1":5.75,"f":"E","obs":false,"z":0.5,"pocos":true}]</script>
 <script type="importmap">
 { "imports": {
   "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
@@ -56,6 +56,8 @@
 <script type="module">
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 
 // ===================================================================== datos del plano
 // Coordenadas en metros, a ejes de muro, origen en la esquina inferior izquierda (frente abajo).
@@ -117,55 +119,229 @@ const PA = {
   ],
 };
 
-const PISO = { social: 0xd9cbb4, dormitorio: 0xb98b5e, bano: 0xa9c7c9, cocina: 0xe3d9c6, balcon: 0x9aa5a9 };
+// ===================================================================== renderer y escena
+// Rendimiento: las sombras del sol se calculan una sola vez (la casa no se mueve), las piezas se
+// funden en una malla por material (pocas llamadas de dibujo) y la resolución baja sola si el
+// equipo no llega a 60 fps. ?pr=1 en la URL fija la resolución.
+const params = new URLSearchParams(location.search);
+const PR_FIJO = params.has("pr") ? parseFloat(params.get("pr")) : null;
+let pr = PR_FIJO ?? Math.min(window.devicePixelRatio || 1, 1.5);
 
-// ===================================================================== escena
 const app = document.getElementById("app");
-const renderer = new THREE.WebGLRenderer({ antialias: true });
-renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
+renderer.setPixelRatio(pr);
 renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.0;
 renderer.shadowMap.enabled = true;
-renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.shadowMap.type = THREE.PCFShadowMap;      // con radio: bordes suaves
+renderer.shadowMap.autoUpdate = false;
+renderer.shadowMap.needsUpdate = true;
 app.appendChild(renderer.domElement);
+const ANISO = Math.min(8, renderer.capabilities.getMaxAnisotropy());
 
 const scene = new THREE.Scene();
-scene.background = new THREE.Color(0xe9eef0);
-const camera = new THREE.PerspectiveCamera(40, window.innerWidth / window.innerHeight, 0.1, 500);
+const FONDO_DIA = new THREE.Color(0xe9e4da), FONDO_NOCHE = new THREE.Color(0x121826);
+scene.background = FONDO_DIA.clone();
+scene.fog = new THREE.Fog(scene.background.clone(), 70, 170);
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(renderer), 0.04).texture;
+
+const camera = new THREE.PerspectiveCamera(40, window.innerWidth / window.innerHeight, 0.05, 400);
 const controls = new OrbitControls(camera, renderer.domElement);
 controls.enableDamping = true;
-controls.maxPolarAngle = Math.PI / 2 - 0.05;
-controls.minDistance = 4;
-controls.maxDistance = 80;
 
-scene.add(new THREE.HemisphereLight(0xffffff, 0xb8c2c5, 1.6));
-const sol = new THREE.DirectionalLight(0xffffff, 1.6);
-sol.position.set(10, 25, 14);
+// luz natural: sol cálido de media tarde que entra por el frente (donde están todas las aberturas)
+const CIELO_DIA = new THREE.Color(0xfff1df), CIELO_NOCHE = new THREE.Color(0x30406a);
+const hemi = new THREE.HemisphereLight(CIELO_DIA.clone(), 0xcdb89a, 0.9);
+scene.add(hemi);
+const DIR_SOL = new THREE.Vector3(0.30, -0.70, -0.65).normalize();   // hacia donde viaja la luz
+const sol = new THREE.DirectionalLight(0xffd29a, 3.0);
+const centroSol = new THREE.Vector3(13.6, 1.2, -3.1);
+sol.position.copy(centroSol).addScaledVector(DIR_SOL, -40);
+sol.target.position.copy(centroSol);
 sol.castShadow = true;
 sol.shadow.mapSize.set(2048, 2048);
-Object.assign(sol.shadow.camera, { left: -25, right: 25, top: 20, bottom: -20, near: 1, far: 80 });
-scene.add(sol);
+sol.shadow.radius = 3;
+sol.shadow.bias = -0.0004;
+sol.shadow.normalBias = 0.02;
+{ // encuadre ajustado de la cámara de sombras a las dos plantas
+  const c = sol.shadow.camera;
+  c.position.copy(sol.position); c.lookAt(centroSol); c.updateMatrixWorld();
+  const inv = c.matrixWorldInverse.copy(c.matrixWorld).invert();
+  let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9, z0 = 1e9, z1 = -1e9;
+  for (const x of [-1.5, 28.5]) for (const y of [-0.3, 3]) for (const z of [-7, 1.5]) {
+    const p = new THREE.Vector3(x, y, z).applyMatrix4(inv);
+    x0 = Math.min(x0, p.x); x1 = Math.max(x1, p.x); y0 = Math.min(y0, p.y); y1 = Math.max(y1, p.y); z0 = Math.min(z0, p.z); z1 = Math.max(z1, p.z);
+  }
+  Object.assign(c, { left: x0, right: x1, bottom: y0, top: y1, near: -z1 - 1, far: -z0 + 1 });
+  c.updateProjectionMatrix();
+}
+scene.add(sol, sol.target);
 
-const suelo = new THREE.Mesh(new THREE.PlaneGeometry(200, 200), new THREE.MeshStandardMaterial({ color: 0xdfe6e8, roughness: 1 }));
-suelo.rotation.x = -Math.PI / 2; suelo.position.y = -0.21; suelo.receiveShadow = true;
-scene.add(suelo);
+// ===================================================================== texturas dibujadas por código
+function azar(s) {
+  return () => { s = (s + 0x6d2b79f5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+}
+function lienzo(w, h, fn) { const c = document.createElement("canvas"); c.width = w; c.height = h; fn(c.getContext("2d"), w, h); return c; }
+function textura(c, rep = 1) {
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = ANISO;
+  t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rep, rep); return t;
+}
+function ruido(x, w, h, n, r, a = 0.05) {
+  for (let i = 0; i < n; i++) {
+    x.fillStyle = r() < 0.5 ? `rgba(0,0,0,${a * r()})` : `rgba(255,255,255,${a * r()})`;
+    x.fillRect(r() * w, r() * h, 1 + r() * 2, 1 + r() * 2);
+  }
+}
 
-const matMuro = new THREE.MeshStandardMaterial({ color: 0xf7f5f0, roughness: 0.9 });
-const matCanto = new THREE.MeshStandardMaterial({ color: 0x3a4246, roughness: 0.8 });
-const matVidrio = new THREE.MeshStandardMaterial({ color: 0x9fd3e0, transparent: true, opacity: 0.45, roughness: 0.1, metalness: 0.1 });
-const matMarco = new THREE.MeshStandardMaterial({ color: 0x8f9aa0, roughness: 0.5, metalness: 0.4 });
-const matPuerta = new THREE.MeshStandardMaterial({ color: 0x8a5a33, roughness: 0.7 });
-const matLosa = new THREE.MeshStandardMaterial({ color: 0xbfc8cb, roughness: 1 });
+// piso de roble claro: 8 hileras de tablas de 16 cm en 1,28 m, largos al azar, juntas trabadas
+const TILE_ROBLE = 1.28;
+const texRoble = textura(lienzo(1024, 1024, (x, W, Hh) => {
+  const r = azar(7), fh = Hh / 8, PXM = W / TILE_ROBLE;
+  for (let f = 0; f < 8; f++) {
+    const top = f * fh, inicio = r() * W;
+    let pos = 0;
+    while (pos < W - 1) {
+      let len = (0.65 + r() * 0.9) * PXM;
+      if (pos + len > W - 0.35 * PXM) len = W - pos;
+      const x0 = inicio + pos, l = 63 + r() * 7, s = 42 + r() * 10, hue = 31 + r() * 5;
+      const vetas = Array.from({ length: 16 }, () => ({ y: top + r() * fh, a: 0.03 + r() * 0.09, w: 0.6 + r() * 1.8, f: r() * 0.02, p: r() * 6 }));
+      const nudo = r() < 0.12 ? { x: r() * len, y: top + fh * (0.3 + r() * 0.4), s: 3 + r() * 3 } : null;
+      for (const off of [0, -W]) {
+        const bx = x0 + off;
+        x.save(); x.beginPath(); x.rect(bx, top, len, fh); x.clip();
+        x.fillStyle = `hsl(${hue},${s}%,${l}%)`; x.fillRect(bx, top, len, fh);
+        const gr = x.createLinearGradient(bx, 0, bx + len, 0);
+        gr.addColorStop(0, "rgba(120,80,40,0.06)"); gr.addColorStop(0.5, "rgba(255,255,255,0.04)"); gr.addColorStop(1, "rgba(120,80,40,0.06)");
+        x.fillStyle = gr; x.fillRect(bx, top, len, fh);
+        for (const v of vetas) {
+          x.strokeStyle = `rgba(110,70,35,${v.a})`; x.lineWidth = v.w; x.beginPath();
+          for (let u = 0; u <= len; u += 16) x.lineTo(bx + u, v.y + Math.sin(u * v.f + v.p) * 3);
+          x.stroke();
+        }
+        if (nudo) { x.fillStyle = "rgba(100,62,30,0.35)"; x.beginPath(); x.ellipse(bx + nudo.x, nudo.y, nudo.s * 1.8, nudo.s, 0, 0, 7); x.fill(); }
+        x.fillStyle = "rgba(70,45,20,0.45)"; x.fillRect(bx, top, 2, fh);
+        x.restore();
+      }
+      pos += len;
+    }
+    x.fillStyle = "rgba(70,45,20,0.4)"; x.fillRect(0, top, W, 2);
+  }
+  ruido(x, W, Hh, 9000, r, 0.05);
+}));
 
-// plano (x, y) -> escena (x, -y): el frente queda hacia la cámara
+function texBaldosa(lado, px, base, junta, semilla, var_ = 3) {
+  return lienzo(px, px, (x, W) => {
+    const r = azar(semilla), n = 2, s = W / n;
+    x.fillStyle = junta; x.fillRect(0, 0, W, W);
+    for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) {
+      const d = (r() - 0.5) * var_;
+      x.fillStyle = `hsl(${base[0]},${base[1]}%,${base[2] + d}%)`; x.fillRect(i * s + 2, j * s + 2, s - 4, s - 4);
+    }
+    ruido(x, W, W, 5000, r, 0.06);
+  });
+}
+const texBano = textura(texBaldosa(0.6, 512, [40, 12, 90], "#cdc6bb", 3));
+const texPiedra = textura(texBaldosa(0.8, 512, [38, 12, 76], "#a99f90", 5, 6));
+
+// veta de madera para los muebles (multiplicada por el color de cada material)
+const texVeta = textura(lienzo(256, 256, (x, W, Hh) => {
+  const r = azar(11);
+  x.fillStyle = "#ffffff"; x.fillRect(0, 0, W, Hh);
+  for (let i = 0; i < 70; i++) {
+    x.strokeStyle = `rgba(150,105,60,${0.04 + r() * 0.1})`; x.lineWidth = 0.5 + r() * 2;
+    const y = r() * Hh, f = r() * 0.05, p = r() * 6; x.beginPath();
+    for (let u = -4; u <= W + 4; u += 8) x.lineTo(u, y + Math.sin(u * f + p) * 4);
+    x.stroke();
+  }
+}));
+// trama de tela (lino, tapizados, cortinas)
+const texTela = textura(lienzo(128, 128, (x, W) => {
+  const r = azar(13);
+  x.fillStyle = "#ffffff"; x.fillRect(0, 0, W, W);
+  for (let i = 0; i < W; i += 2) {
+    x.fillStyle = `rgba(0,0,0,${0.03 + r() * 0.05})`; x.fillRect(i, 0, 1, W);
+    x.fillStyle = `rgba(0,0,0,${0.02 + r() * 0.04})`; x.fillRect(0, i, W, 1);
+  }
+  ruido(x, W, W, 1500, r, 0.08);
+}), 3);
+
+// alfombras: un dibujo por estilo, del tamaño real de cada alfombra
+function texAlfombra(estilo, W, D) {
+  const PX = 220, w = Math.round(W * PX), h = Math.round(D * PX);
+  const c = lienzo(w, h, (x) => {
+    const r = azar(w * 7 + h);
+    const marco = (m, color, g) => { x.strokeStyle = color; x.lineWidth = g; x.strokeRect(m * PX, m * PX, w - 2 * m * PX, h - 2 * m * PX); };
+    if (estilo === "salvia") {
+      x.fillStyle = "#9fb096"; x.fillRect(0, 0, w, h);
+      marco(0.07, "#ece4d3", 0.06 * PX); marco(0.16, "#ece4d3", 3);
+      x.strokeStyle = "rgba(236,228,211,0.35)"; x.lineWidth = 2;
+      for (let yy = 0.3 * PX; yy < h - 0.3 * PX; yy += 0.12 * PX) { x.beginPath(); x.moveTo(0.22 * PX, yy); x.lineTo(w - 0.22 * PX, yy); x.stroke(); }
+    } else if (estilo === "lino") {
+      x.fillStyle = "#e6ddcd"; x.fillRect(0, 0, w, h);
+      marco(0.06, "#bfae95", 4); marco(0.1, "#bfae95", 2);
+    } else { // crema con rombos tipo bereber
+      x.fillStyle = "#e9dfcd"; x.fillRect(0, 0, w, h);
+      marco(0.08, "#c8b79c", 0.04 * PX);
+      x.strokeStyle = "rgba(120,100,75,0.45)"; x.lineWidth = 2.5;
+      const p = 0.32 * PX;
+      x.save(); x.beginPath(); x.rect(0.16 * PX, 0.16 * PX, w - 0.32 * PX, h - 0.32 * PX); x.clip();
+      for (let k = -h; k < w + h; k += p) { x.beginPath(); x.moveTo(k, 0); x.lineTo(k + h, h); x.stroke(); x.beginPath(); x.moveTo(k, h); x.lineTo(k + h, 0); x.stroke(); }
+      x.restore();
+    }
+    ruido(x, w, h, w * h / 25, r, 0.12);
+  });
+  const t = textura(c); t.repeat.set(1, 1); return t;
+}
+
+// ===================================================================== materiales
+// envMapIntensity de cada material se escala con el ciclo día/noche (userData.env = valor de día)
+const std = (color, extra = {}, env = 0.6) => { const m = new THREE.MeshStandardMaterial({ color, roughness: 0.75, ...extra }); m.userData.env = env; return m; };
+const matPisoRoble = std(0xffffff, { map: texRoble, roughness: 0.45 }, 0.7);
+const matPisoBano = std(0xffffff, { map: texBano, roughness: 0.35 }, 0.7);
+const matPisoBalcon = std(0xffffff, { map: texPiedra, roughness: 0.9 });
+const PISO = { social: matPisoRoble, dormitorio: matPisoRoble, cocina: matPisoRoble, bano: matPisoBano, balcon: matPisoBalcon };
+const matMuro = std(0xf1ede6, { roughness: 0.92 }, 0.45);
+const matCanto = std(0xcfc8bc, { roughness: 0.9 });
+const matCielo = std(0xf6f3ee, { roughness: 0.95, shadowSide: THREE.DoubleSide }, 0.4);
+const matLosa = std(0xbdb6aa, { roughness: 1 });
+const matVidrio = std(0xdcecef, { transparent: true, opacity: 0.16, roughness: 0.04, metalness: 0 }, 1.4);
+const matMarco = std(0x2b2b29, { roughness: 0.45, metalness: 0.5 });
+const matPuerta = std(0xe6cfae, { map: texVeta, roughness: 0.6 });
+const matCortina = std(0xece4d5, { map: texTela, roughness: 1, side: THREE.DoubleSide, emissive: 0x2a2014 }, 0.4);
+const matHaz = new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false });
+
+const M = {
+  roble: std(0xe6cfae, { map: texVeta, roughness: 0.6 }), robleOsc: std(0xb48f6c, { map: texVeta, roughness: 0.6 }),
+  blanco: std(0xf3efe7, { roughness: 0.55 }), lino: std(0xddd3c2, { map: texTela, roughness: 1 }),
+  gris: std(0xbab3a7, { map: texTela, roughness: 1 }), salvia: std(0x93a88d, { map: texTela, roughness: 1 }), mostaza: std(0xd6a24a, { map: texTela, roughness: 1 }),
+  terracota: std(0xc27a55, { roughness: 0.85 }), ladrillo: std(0xa85a3c, { roughness: 0.95 }), negro: std(0x2e2b28, { roughness: 0.5 }),
+  acero: std(0xc4c8ca, { roughness: 0.3, metalness: 0.8 }, 0.9), laton: std(0xc8a56a, { roughness: 0.35, metalness: 0.8 }, 0.9),
+  loza: std(0xffffff, { roughness: 0.25 }, 0.8), hoja: std(0x587f4f, { roughness: 0.9 }), hoja2: std(0x7a9e64, { roughness: 0.9 }),
+  verde: std(0xa9c4a4, { roughness: 0.6 }),                                   // muebles de cocina verde claro
+  ceramica: std(0xe9e2d5, { roughness: 0.55, side: THREE.DoubleSide }, 0.7), ceramica2: std(0x8ea59a, { roughness: 0.5, side: THREE.DoubleSide }, 0.7),
+  luz: std(0xf5ead6, { emissive: 0xffc27a, emissiveIntensity: 0, roughness: 0.9, map: texTela }),
+  vidrio: matVidrio, espejo: std(0xdde8ec, { roughness: 0.05, metalness: 0.9 }, 1.2),
+};
+const LIBROS = [0x8fa58a, 0xc9874f, 0xe9e1d2, 0x5b6b73, 0xa8483a, 0xd6b25a, 0x3d4a3f].map((c) => std(c, { roughness: 0.8 }));
+const PAGINAS = std(0xf4eee0, { roughness: 0.9 });
+const FRUTA = { naranja: std(0xe8862a, { roughness: 0.6 }), roja: std(0xa8282a, { roughness: 0.35 }), verde: std(0x9cbc45, { roughness: 0.4 }), limon: std(0xf0d03a, { roughness: 0.5 }), banana: std(0xf2d64b, { roughness: 0.6 }) };
+const FLOR = [std(0xffffff, { roughness: 0.8 }), std(0xe9b04c, { roughness: 0.8 })];
+
+// ===================================================================== geometría básica
+// plano (x, y) -> escena (x, -y): el frente queda hacia +z
 function caja(g, w, h, d, x, y0, z, mat, sombra = true) {
   const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
   m.position.set(x, y0 + h / 2, z);
   m.castShadow = sombra; m.receiveShadow = true;
   g.add(m); return m;
 }
+const interiorEn = (plan, x, y) => plan.cuartos.find((c) => !c.ext && x > c.x && x < c.x + c.w && y > c.y && y < c.y + c.l);
 
 // ---------------------------------------------------------------- muros con aberturas
-function muros(plan, g) {
+function muros(plan, g, fx) {
   const interiores = plan.cuartos.filter((c) => !c.ext);
   const lineas = { h: new Map(), v: new Map() };
   const add = (m, k, a, b) => { const key = k.toFixed(3); if (!lineas[m].has(key)) lineas[m].set(key, []); lineas[m].get(key).push([a, b]); };
@@ -192,17 +368,20 @@ function muros(plan, g) {
         const tramo = (s, e, y0, alto) => {
           if (e - s < 1e-3 || alto <= 0) return;
           const mid = (s + e) / 2, len = e - s;
-          const mesh = m === "h" ? caja(g, len, alto, T, mid, y0, -k, matMuro) : caja(g, T, alto, len, k, y0, -mid, matMuro);
-          if (y0 + alto >= H - 1e-6) { // canto oscuro en la cara superior (corte de casa de muñecas)
-            if (m === "h") caja(g, len, 0.02, T + 0.002, mid, H, -k, matCanto, false);
-            else caja(g, T + 0.002, 0.02, len, k, H, -mid, matCanto, false);
+          if (m === "h") caja(g, len, alto, T, mid, y0, -k, matMuro); else caja(g, T, alto, len, k, y0, -mid, matMuro);
+          if (y0 + alto >= H - 1e-6) { // canto en la cara superior (corte de casa de muñecas)
+            if (m === "h") caja(g, len, 0.012, T + 0.002, mid, H, -k, matCanto, false);
+            else caja(g, T + 0.002, 0.012, len, k, H, -mid, matCanto, false);
           }
-          return mesh;
         };
         for (const o of ops) {
           tramo(cur, o.a, 0, H);
           if (o.kind === "puerta") { tramo(o.a, o.b, PUERTA_ALTO, H - PUERTA_ALTO); hoja(g, o); }
-          if (o.kind === "ventana") { tramo(o.a, o.b, 0, o.ante); tramo(o.a, o.b, o.ante + o.alto, H - o.ante - o.alto); vidrio(g, o, m, k); }
+          if (o.kind === "ventana") {
+            tramo(o.a, o.b, 0, o.ante); tramo(o.a, o.b, o.ante + o.alto, H - o.ante - o.alto);
+            vidrio(g, o, m, k); cortinas(plan, g, o);
+          }
+          if (m === "h" && o.kind !== "puerta") haz(plan, fx, o);
           cur = o.b;
         }
         tramo(cur, b + T / 2, 0, H);
@@ -211,29 +390,79 @@ function muros(plan, g) {
   }
 }
 
-// hoja de puerta abierta 90° hacia el lado indicado ("+" = hacia +y o +x del plano)
+// hoja de puerta de roble abierta 90° hacia el lado indicado ("+" = hacia +y o +x del plano)
 function hoja(g, p) {
   const s = p.abre === "-" ? -1 : 1, fin = p.bis === "fin";
   if (p.m === "h") {
-    const hx = fin ? p.x + p.w / 2 - 0.02 : p.x - p.w / 2 + 0.02;
-    caja(g, 0.04, PUERTA_ALTO - 0.02, p.w, hx, 0, -(p.y + s * (T / 2 + p.w / 2)), matPuerta);
+    const hx = fin ? p.x + p.w / 2 - 0.02 : p.x - p.w / 2 + 0.02, zc = -(p.y + s * (T / 2 + p.w / 2));
+    caja(g, 0.04, PUERTA_ALTO - 0.02, p.w, hx, 0, zc, matPuerta);
+    for (const d of [-1, 1]) caja(g, 0.02, 0.02, 0.12, hx + d * 0.035, 1.0, -(p.y + s * (T / 2 + p.w - 0.1)), M.negro, false);
   } else {
-    const hy = fin ? p.y + p.w / 2 - 0.02 : p.y - p.w / 2 + 0.02;
-    caja(g, p.w, PUERTA_ALTO - 0.02, 0.04, p.x + s * (T / 2 + p.w / 2), 0, -hy, matPuerta);
+    const hy = fin ? p.y + p.w / 2 - 0.02 : p.y - p.w / 2 + 0.02, xc = p.x + s * (T / 2 + p.w / 2);
+    caja(g, p.w, PUERTA_ALTO - 0.02, 0.04, xc, 0, -hy, matPuerta);
+    for (const d of [-1, 1]) caja(g, 0.12, 0.02, 0.02, xc + s * (p.w / 2 - 0.1), 1.0, -hy + d * 0.035, M.negro, false);
   }
 }
 
-// vidrio con marco perimetral en el vano de la ventana
+// ventana: vidrio, marco negro y alféizar
 function vidrio(g, v, m, k) {
-  const c = m === "h" ? v.x : v.y, f = 0.05;
-  const put = (len, alto, along, y0, mat, esp) => m === "h" ? caja(g, len, alto, esp, along, y0, -k, mat, false) : caja(g, esp, alto, len, k, y0, -along, mat, false);
-  put(v.w - 2 * f, v.alto - 2 * f, c, v.ante + f, matVidrio, 0.02);
-  put(v.w, f, c, v.ante, matMarco, 0.08); put(v.w, f, c, v.ante + v.alto - f, matMarco, 0.08);
-  put(f, v.alto, c - v.w / 2 + f / 2, v.ante, matMarco, 0.08); put(f, v.alto, c + v.w / 2 - f / 2, v.ante, matMarco, 0.08);
-  if (v.ante === 0) put(f, v.alto, c, v.ante, matMarco, 0.08); // parante central de la corrediza
+  const c = m === "h" ? v.x : v.y, f = 0.045;
+  const put = (len, alto, along, y0, mat, esp, sombra = true) => m === "h" ? caja(g, len, alto, esp, along, y0, -k, mat, sombra) : caja(g, esp, alto, len, k, y0, -along, mat, sombra);
+  put(v.w - 2 * f, v.alto - 2 * f, c, v.ante + f, matVidrio, 0.012, false);
+  put(v.w, f, c, v.ante, matMarco, 0.07); put(v.w, f, c, v.ante + v.alto - f, matMarco, 0.07);
+  put(f, v.alto, c - v.w / 2 + f / 2, v.ante, matMarco, 0.07); put(f, v.alto, c + v.w / 2 - f / 2, v.ante, matMarco, 0.07);
+  const hojas = Math.max(2, Math.round(v.w / 0.8));
+  for (let i = 1; i < hojas; i++) put(0.03, v.alto, c - v.w / 2 + (i * v.w) / hojas, v.ante, matMarco, 0.05);
+  if (v.ante > 0) put(v.w + 0.12, 0.03, c, v.ante - 0.03, matMuro, T + 0.08);
 }
 
-// ---------------------------------------------------------------- pisos, muebles y etiquetas
+// cortinas de lino: dos paños fruncidos a los lados de la ventana, por dentro, y su barral
+function cortinas(plan, g, v) {
+  const s = interiorEn(plan, v.x, v.y + 0.3) ? 1 : -1;
+  const cuarto = interiorEn(plan, v.x, v.y + s * 0.3);
+  const ix0 = cuarto.x + T / 2 + 0.01, ix1 = cuarto.x + cuarto.w - T / 2 - 0.01;
+  const pw = Math.min(0.42, 0.18 + v.w * 0.08), solape = v.ante > 0 ? 0.05 : 0;
+  const yc = v.y + s * (T / 2 + 0.07);
+  const arriba = Math.min(H - 0.04, v.ante + v.alto + 0.12), abajo = 0.025, alto = arriba - 0.05 - abajo;
+  const paños = [[Math.max(ix0, v.x - v.w / 2 - pw + solape), v.x - v.w / 2 + solape], [v.x + v.w / 2 - solape, Math.min(ix1, v.x + v.w / 2 + pw - solape)]];
+  for (const [a, b] of paños) {
+    const ancho = b - a, pliegues = Math.max(3, Math.round(ancho / 0.08));
+    const geo = new THREE.PlaneGeometry(ancho, alto, pliegues * 6, 1);
+    const pos = geo.attributes.position;
+    for (let i = 0; i < pos.count; i++) pos.setZ(i, Math.sin(((pos.getX(i) + ancho / 2) / ancho) * pliegues * Math.PI * 2) * 0.022);
+    geo.computeVertexNormals();
+    const mesh = new THREE.Mesh(geo, matCortina);
+    mesh.position.set((a + b) / 2, abajo + alto / 2, -yc);
+    mesh.castShadow = true; mesh.receiveShadow = true; g.add(mesh);
+  }
+  const barral = new THREE.Mesh(new THREE.CylinderGeometry(0.011, 0.011, paños[1][1] - paños[0][0] + 0.08, 10), M.negro);
+  barral.rotation.z = Math.PI / 2; barral.position.set((paños[0][0] + paños[1][1]) / 2, arriba - 0.03, -yc);
+  barral.castShadow = true; g.add(barral);
+}
+
+// haz de luz cálida que entra por una abertura del frente (volumen aditivo muy tenue)
+function haz(plan, fx, o) {
+  const cuarto = interiorEn(plan, o.x, o.y + 0.3);
+  if (!cuarto || o.y > 1.2) return;                                  // solo aberturas al sol (frente)
+  const yf = o.y + T / 2, prof = cuarto.y + cuarto.l - T / 2 - yf - 0.02;
+  const lo = o.kind === "ventana" ? o.ante : 0, hi = o.kind === "ventana" ? o.ante + o.alto : H;
+  const a = o.x - o.w / 2 + 0.05, b = o.x + o.w / 2 - 0.05;
+  const cerca = [[a, lo], [b, lo], [b, hi], [a, hi]].map(([x, y]) => new THREE.Vector3(x, y, -yf));
+  const lejos = cerca.map((p) => p.clone().addScaledVector(DIR_SOL, Math.min(p.y / -DIR_SOL.y, prof / -DIR_SOL.z)));
+  const pos = [], col = [], c0 = [0.075, 0.055, 0.028];
+  for (let i = 0; i < 4; i++) {
+    const j = (i + 1) % 4;
+    for (const [p, cerc] of [[cerca[i], 1], [cerca[j], 1], [lejos[j], 0], [cerca[i], 1], [lejos[j], 0], [lejos[i], 0]]) {
+      pos.push(p.x, p.y, p.z); col.push(...c0.map((v) => v * cerc));
+    }
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+  geo.setAttribute("color", new THREE.Float32BufferAttribute(col, 3));
+  const m = new THREE.Mesh(geo, matHaz); m.renderOrder = 5; fx.add(m);
+}
+
+// ---------------------------------------------------------------- etiquetas
 function etiqueta(texto1, texto2, ancho = 2.4) {
   const cv = document.createElement("canvas"); cv.width = 512; cv.height = 200;
   const ctx = cv.getContext("2d");
@@ -243,48 +472,16 @@ function etiqueta(texto1, texto2, ancho = 2.4) {
   ctx.font = "bold 58px Calibri, Arial, sans-serif"; ctx.fillText(texto1, 256, 70);
   ctx.fillStyle = "#4a5a61"; ctx.font = "40px Calibri, Arial, sans-serif"; ctx.fillText(texto2, 256, 145);
   const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
-  const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, depthTest: false, transparent: true }));
+  const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, depthTest: false, transparent: true, toneMapped: false, fog: false }));
   sp.scale.set(ancho, ancho * 200 / 512, 1); sp.renderOrder = 10;
   return sp;
 }
 const fmt = (n, d = 2) => n.toLocaleString("es-PY", { minimumFractionDigits: d, maximumFractionDigits: d });
 
-function construir(plan) {
-  const g = new THREE.Group(), etq = new THREE.Group(), mue = new THREE.Group();
-  g.add(etq, mue);
-  // losa bajo toda la planta
-  const xs = plan.cuartos.flatMap((c) => [c.x, c.x + c.w]), ys = plan.cuartos.flatMap((c) => [c.y, c.y + c.l]);
-  const x0 = Math.min(...xs) - T / 2, x1 = Math.max(...xs) + T / 2, y0 = Math.min(...ys) - T / 2, y1 = Math.max(...ys) + T / 2;
-  caja(g, x1 - x0, 0.2, y1 - y0, (x0 + x1) / 2, -0.2, -(y0 + y1) / 2, matLosa, false);
-  for (const c of plan.cuartos) {
-    const piso = caja(g, c.w, 0.02, c.l, c.x + c.w / 2, 0, -(c.y + c.l / 2), new THREE.MeshStandardMaterial({ color: PISO[c.tipo], roughness: 0.85 }), false);
-    piso.receiveShadow = true;
-    const a = c.ext ? c.w * c.l : (c.w - T) * (c.l - T);
-    const sp = etiqueta(c.n, `${fmt(a)} m² · ${fmt(a * 10.7639, 1)} ft²`, c.w < 2 ? 1.15 : 1.9);
-    sp.position.set(c.x + c.w / 2 + (c.dx || 0), 3.2, -(c.y + c.l / 2 + (c.dy || 0)));
-    etq.add(sp);
-  }
-  muros(plan, g);
-  amueblar(plan.clave, mue);
-  // títulos
-  const t = etiqueta(plan.nombre, plan.nivel, 3.6);
-  t.position.set((x0 + x1) / 2, 0.4, -(y0) + 1.6); etq.add(t);
-  return { g, etq, mue, ancho: x1 - x0, cx: (x0 + x1) / 2, cz: -(y0 + y1) / 2 };
-}
-
 // ===================================================================== muebles (estilo escandinavo cálido)
 // Cada pieza se arma en su marco local: ancho en X, fondo en Z, frente hacia +Z, apoyada en el piso.
 // Las medidas en planta vienen de muebles.json (validadas con validar_muebles.py).
 const MUEBLES = JSON.parse(document.getElementById("muebles-datos").textContent);
-const mat = (color, extra = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.75, ...extra });
-const M = {
-  roble: mat(0xc9a27e), robleOsc: mat(0x9c7350), blanco: mat(0xf3efe7, { roughness: 0.6 }), lino: mat(0xdcd3c4, { roughness: 0.95 }),
-  gris: mat(0xa9a398, { roughness: 0.95 }), salvia: mat(0x8fa58a, { roughness: 0.95 }), mostaza: mat(0xd6a24a, { roughness: 0.95 }),
-  terracota: mat(0xc27a55), ladrillo: mat(0xa85a3c, { roughness: 0.95 }), negro: mat(0x2e2b28, { roughness: 0.5 }),
-  acero: mat(0xc4c8ca, { roughness: 0.35, metalness: 0.6 }), loza: mat(0xffffff, { roughness: 0.3 }), hoja: mat(0x5e8c5a, { roughness: 0.9 }),
-  hoja2: mat(0x7fa36b, { roughness: 0.9 }), luz: new THREE.MeshStandardMaterial({ color: 0xfff1d6, emissive: 0xffd9a0, emissiveIntensity: 0.9, roughness: 0.6 }),
-  alfombra: mat(0xe6dccb, { roughness: 1 }), alfombraBorde: mat(0xb9ab95, { roughness: 1 }), vidrio: matVidrio,
-};
 function B(g, w, h, d, x, y0, z, m, sombra = true) {
   const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); o.position.set(x, y0 + h / 2, z);
   o.castShadow = sombra; o.receiveShadow = true; g.add(o); return o;
@@ -293,9 +490,13 @@ function CIL(g, r1, r2, h, x, y0, z, m, seg = 20) {
   const o = new THREE.Mesh(new THREE.CylinderGeometry(r1, r2, h, seg), m); o.position.set(x, y0 + h / 2, z);
   o.castShadow = true; o.receiveShadow = true; g.add(o); return o;
 }
-function ESF(g, r, x, y, z, m, sy = 1) {
-  const o = new THREE.Mesh(new THREE.SphereGeometry(r, 16, 12), m); o.position.set(x, y, z); o.scale.y = sy;
-  o.castShadow = true; g.add(o); return o;
+function ESF(g, r, x, y, z, m, sy = 1, seg = 16) {
+  const o = new THREE.Mesh(new THREE.SphereGeometry(r, seg, Math.round(seg * 0.75)), m); o.position.set(x, y, z); o.scale.y = sy;
+  o.castShadow = true; o.receiveShadow = true; g.add(o); return o;
+}
+function TORNO(g, perfil, x, y0, z, m, esc = 1) {
+  const o = new THREE.Mesh(new THREE.LatheGeometry(perfil.map(([r, y]) => new THREE.Vector2(r * esc, y * esc)), 28), m);
+  o.position.set(x, y0, z); o.castShadow = true; o.receiveShadow = true; g.add(o); return o;
 }
 function patas(g, W, D, h, ins = 0.05, r = 0.02, m = M.roble) {
   for (const sx of [-1, 1]) for (const sz of [-1, 1]) CIL(g, r, r * 0.8, h, sx * (W / 2 - ins), 0, sz * (D / 2 - ins), m, 10);
@@ -304,15 +505,19 @@ function lampara(g, x, y0, z, alto = 0.45) {
   CIL(g, 0.06, 0.08, 0.04, x, y0, z, M.roble); CIL(g, 0.012, 0.012, alto - 0.2, x, y0 + 0.04, z, M.negro, 8);
   CIL(g, 0.09, 0.14, 0.18, x, y0 + alto - 0.18, z, M.luz);
 }
+// luces cálidas de noche: posición local de la pantalla e intensidad (candelas)
+const LUZ = { lampara_pie: [1.4, 4.5], lampara_mesa: [0.33, 2.2], colgante: [1.52, 6] };
 
 const PIEZA = {
   sofa(g, W, D) {
     patas(g, W, D, 0.1, 0.08, 0.02, M.robleOsc);
     B(g, W, 0.22, D, 0, 0.1, 0, M.gris);
-    B(g, W - 0.3, 0.12, D - 0.22, 0, 0.32, 0.1, M.gris);
+    const n = W > 1.6 ? 3 : 2, cw = (W - 0.3) / n;
+    for (let i = 0; i < n; i++) B(g, cw - 0.015, 0.12, D - 0.22, -W / 2 + 0.15 + (i + 0.5) * cw, 0.32, 0.1, M.gris);
     B(g, W - 0.3, 0.42, 0.2, 0, 0.32, -D / 2 + 0.12, M.gris);
     for (const s of [-1, 1]) B(g, 0.15, 0.32, D, s * (W / 2 - 0.075), 0.32, 0, M.gris);
     for (const s of [-1, 1]) B(g, 0.4, 0.36, 0.12, s * (W / 2 - 0.45), 0.44, -D / 2 + 0.3, s < 0 ? M.mostaza : M.salvia).rotation.x = -0.25;
+    const manta = B(g, 0.5, 0.02, D - 0.1, W / 2 - 0.5, 0.44, 0.02, M.lino); manta.rotation.z = 0.04;
   },
   sillon(g, W, D) {
     patas(g, W, D, 0.12, 0.06, 0.018, M.roble);
@@ -320,20 +525,20 @@ const PIEZA = {
     B(g, W - 0.1, 0.42, 0.12, 0, 0.42, -D / 2 + 0.11, M.lino);
     for (const s of [-1, 1]) B(g, 0.06, 0.2, D - 0.15, s * (W / 2 - 0.05), 0.42, 0, M.roble);
   },
-  mesa_centro(g, W, D) { B(g, W, 0.04, D, 0, 0.36, 0, M.roble); patas(g, W, D, 0.36, 0.06, 0.02); B(g, W * 0.3, 0.03, D * 0.5, -W * 0.2, 0.4, 0, M.lino); },
-  mesa_comedor(g, W, D) { B(g, W, 0.04, D, 0, 0.71, 0, M.roble); patas(g, W, D, 0.71, 0.08, 0.025); CIL(g, 0.06, 0.05, 0.14, 0, 0.75, 0, M.terracota); ESF(g, 0.1, 0, 0.95, 0, M.hoja2); },
+  mesa_centro(g, W, D) { B(g, W, 0.04, D, 0, 0.36, 0, M.roble); patas(g, W, D, 0.36, 0.06, 0.02); B(g, W - 0.12, 0.02, D - 0.12, 0, 0.12, 0, M.roble); },
+  mesa_comedor(g, W, D) { B(g, W, 0.04, D, 0, 0.71, 0, M.roble); patas(g, W, D, 0.71, 0.08, 0.025); },
   silla(g, W, D) {
     patas(g, W - 0.04, D - 0.04, 0.44, 0.03, 0.015, M.roble);
     B(g, W - 0.02, 0.04, D - 0.02, 0, 0.44, 0, M.roble);
     for (const s of [-1, 1]) CIL(g, 0.015, 0.015, 0.42, s * (W / 2 - 0.05), 0.48, -D / 2 + 0.04, M.roble, 8);
     B(g, W - 0.04, 0.12, 0.03, 0, 0.74, -D / 2 + 0.04, M.roble);
+    B(g, W - 0.1, 0.03, D - 0.12, 0, 0.48, 0.02, M.lino);
   },
   aparador(g, W, D) {
     patas(g, W, D, 0.15, 0.05, 0.02, M.roble);
     B(g, W, 0.6, D, 0, 0.15, 0, M.roble);
     const n = Math.max(2, Math.round(W / 0.45));
-    for (let i = 0; i < n; i++) B(g, W / n - 0.02, 0.56, 0.01, -W / 2 + (i + 0.5) * W / n, 0.17, D / 2, i % 2 ? M.blanco : M.lino, false);
-    B(g, 0.22, 0.05, 0.18, -W * 0.3, 0.75, 0, M.lino); B(g, 0.2, 0.03, 0.16, -W * 0.3, 0.8, 0, M.salvia);
+    for (let i = 0; i < n; i++) B(g, W / n - 0.02, 0.56, 0.01, -W / 2 + (i + 0.5) * W / n, 0.17, D / 2, i % 2 ? M.blanco : M.verde, false);
   },
   heladera(g, W, D) {
     B(g, W - 0.02, 1.85, D - 0.04, 0, 0, -0.02, M.blanco);
@@ -342,21 +547,28 @@ const PIEZA = {
   },
   bajo(g, W, D) {
     B(g, W, 0.1, D - 0.06, 0, 0, -0.03, M.negro, false);
-    B(g, W, 0.76, D - 0.02, 0, 0.1, -0.01, M.blanco);
-    B(g, W + 0.002, 0.04, D, 0, 0.86, 0, M.roble);
+    B(g, W, 0.76, D - 0.02, 0, 0.1, -0.01, M.verde);
     const n = Math.max(1, Math.round(W / 0.6));
-    for (let i = 0; i < n; i++) B(g, 0.12, 0.015, 0.02, -W / 2 + (i + 0.5) * W / n, 0.78, D / 2, M.robleOsc, false);
+    for (let i = 1; i < n; i++) B(g, 0.004, 0.72, 0.004, -W / 2 + (i * W) / n, 0.12, D / 2 - 0.009, M.negro, false);
+    B(g, W + 0.002, 0.04, D, 0, 0.86, 0, M.roble);
+    for (let i = 0; i < n; i++) B(g, 0.14, 0.014, 0.025, -W / 2 + (i + 0.5) * W / n, 0.78, D / 2, M.laton, false);
   },
-  bajo_pileta(g, W, D) { PIEZA.bajo(g, W, D); B(g, Math.min(0.55, W - 0.15), 0.015, 0.4, 0, 0.895, -0.02, M.acero, false); B(g, 0.03, 0.25, 0.03, 0, 0.9, -D / 2 + 0.06, M.acero); },
+  bajo_pileta(g, W, D) {
+    PIEZA.bajo(g, W, D);
+    B(g, Math.min(0.55, W - 0.15), 0.012, 0.4, 0, 0.896, -0.02, M.acero, false);
+    CIL(g, 0.018, 0.02, 0.28, 0, 0.9, -D / 2 + 0.07, M.laton, 10);
+    B(g, 0.025, 0.025, 0.18, 0, 1.15, -D / 2 + 0.15, M.laton);
+  },
   bajo_coccion(g, W, D) {
     PIEZA.bajo(g, W, D); B(g, Math.min(0.58, W - 0.04), 0.012, 0.5, 0, 0.9, 0, M.negro, false);
     for (const [a, b] of [[-0.14, -0.12], [0.14, -0.12], [-0.14, 0.12], [0.14, 0.12]]) CIL(g, 0.07, 0.07, 0.006, a, 0.912, b, M.gris, 16);
     B(g, W - 0.1, 0.5, 0.01, 0, 0.22, D / 2, M.negro, false);
   },
   alacena(g, W, D) {
-    B(g, W, 0.7, D, 0, 1.45, 0, M.blanco);
+    B(g, W, 0.7, D, 0, 1.45, 0, M.verde);
     const n = Math.max(1, Math.round(W / 0.5));
-    for (let i = 0; i < n; i++) B(g, 0.1, 0.015, 0.02, -W / 2 + (i + 0.5) * W / n, 1.5, D / 2, M.robleOsc, false);
+    for (let i = 1; i < n; i++) B(g, 0.004, 0.66, 0.004, -W / 2 + (i * W) / n, 1.47, D / 2 + 0.001, M.negro, false);
+    for (let i = 0; i < n; i++) B(g, 0.1, 0.014, 0.022, -W / 2 + (i + 0.5) * W / n, 1.5, D / 2, M.laton, false);
   },
   campana(g, W, D) { B(g, W, 0.12, D, 0, 1.5, 0, M.acero); B(g, 0.3, 1.08, 0.25, 0, 1.62, -D / 2 + 0.125, M.acero); },
   churrasquera(g, W, D) {
@@ -375,7 +587,7 @@ const PIEZA = {
     B(g, W - 0.02, 0.06, D * 0.62, 0, 0.47, D * 0.19, doble ? M.salvia : M.lino);
     B(g, W + 0.002, 0.05, 0.35, 0, 0.5, D / 2 - 0.25, M.mostaza);
     const np = doble ? 2 : 1;
-    for (let i = 0; i < np; i++) B(g, doble ? W / 2 - 0.12 : W - 0.25, 0.12, 0.32, np === 1 ? 0 : (i ? 1 : -1) * W / 4, 0.5, -D / 2 + 0.28, M.lino);
+    for (let i = 0; i < np; i++) B(g, doble ? W / 2 - 0.12 : W - 0.25, 0.12, 0.32, np === 1 ? 0 : (i ? 1 : -1) * W / 4, 0.5, -D / 2 + 0.28, M.blanco);
     B(g, W, 0.95, 0.06, 0, 0.05, -D / 2 + 0.03, M.roble);
   },
   mesa_luz(g, W, D) { patas(g, W, D, 0.15, 0.04, 0.015); B(g, W, 0.35, D, 0, 0.15, 0, M.roble); B(g, W - 0.06, 0.14, 0.01, 0, 0.33, D / 2, M.blanco, false); },
@@ -399,15 +611,72 @@ const PIEZA = {
   },
   lampara_mesa(g, W, D, p) { lampara(g, 0, 0, 0, 0.42); },
   colgante(g, W, D) { CIL(g, 0.006, 0.006, 1.0, 0, 1.7, 0, M.negro, 6); CIL(g, 0.06, 0.22, 0.22, 0, 1.48, 0, M.luz); },
-  alfombra(g, W, D) { B(g, W, 0.012, D, 0, 0, 0, M.alfombraBorde, false); B(g, W - 0.2, 0.014, D - 0.2, 0, 0, 0, M.alfombra, false); },
+  alfombra(g, W, D, p) {
+    const m = std(0xffffff, { map: texAlfombra(p.estilo, W, D), roughness: 1 }, 0.3);
+    B(g, W, 0.012, D, 0, 0, 0, m, false);
+  },
+  // ---- pequeños detalles
+  libros(g, W, D, p) {
+    const r = azar(Math.round(p.x0 * 977 + p.y0 * 131)), n = p.pocos ? 2 : 3;
+    let y = 0;
+    for (let i = 0; i < n; i++) {
+      const bw = Math.min(W, D * 1.5) * (0.82 - i * 0.08), bd = Math.min(D, W * 1.5) * (0.7 - i * 0.05), t = 0.022 + r() * 0.016;
+      const lib = new THREE.Group(); lib.position.set((r() - 0.5) * 0.02, y, (r() - 0.5) * 0.02); lib.rotation.y = (r() - 0.5) * 0.35;
+      B(lib, bw, t, bd, 0, 0, 0, LIBROS[Math.floor(r() * LIBROS.length)]);
+      B(lib, bw - 0.012, t - 0.006, bd - 0.008, 0.008, 0.003, 0, PAGINAS, false);
+      g.add(lib); y += t;
+    }
+  },
+  libros_fila(g, W, D, p) {
+    const r = azar(Math.round(p.x0 * 733 + p.y0 * 97));
+    let x = -W / 2;
+    while (x < W / 2 - 0.06) {
+      const t = 0.022 + r() * 0.026, h = 0.17 + r() * 0.09, d = Math.min(D * 0.85, 0.15 + r() * 0.06);
+      B(g, t, h, d, x + t / 2, 0, -D / 2 + d / 2 + 0.02, LIBROS[Math.floor(r() * LIBROS.length)]);
+      x += t + 0.002;
+    }
+    const ult = B(g, 0.035, 0.22, Math.min(D * 0.8, 0.18), x + 0.06, 0, -D / 2 + 0.11, LIBROS[2]); ult.rotation.z = -0.35; ult.position.y = 0.105;
+  },
+  jarron(g, W, D, p) {
+    const r = Math.min(W, D) / 2;
+    if (p.ramas) {   // jarrón alto de cerámica verde con ramas de eucalipto
+      TORNO(g, [[0, 0], [0.06, 0], [0.085, 0.06], [0.09, 0.15], [0.06, 0.26], [0.04, 0.3], [0.045, 0.32]], 0, 0, 0, M.ceramica2, r / 0.11);
+      const rr = azar(5);
+      for (let i = 0; i < 6; i++) {
+        const rama = new THREE.Group(); rama.position.y = 0.26; rama.rotation.set((rr() - 0.5) * 0.9, rr() * 6.3, (rr() - 0.5) * 0.9); g.add(rama);
+        CIL(rama, 0.003, 0.004, 0.42, 0, 0, 0, M.robleOsc, 5);
+        for (let k = 0; k < 7; k++) ESF(rama, 0.022, (k % 2 ? 1 : -1) * 0.018, 0.12 + k * 0.045, 0, M.hoja2, 0.35, 8);
+      }
+    } else {         // jarrón bajo de cerámica crema con flores
+      TORNO(g, [[0, 0], [0.045, 0], [0.07, 0.05], [0.072, 0.11], [0.04, 0.17], [0.032, 0.2], [0.036, 0.215]], 0, 0, 0, M.ceramica, r / 0.1);
+      const rr = azar(9);
+      for (let i = 0; i < 5; i++) {
+        const tallo = new THREE.Group(); tallo.position.y = 0.17; tallo.rotation.set((rr() - 0.5) * 0.7, 0, (rr() - 0.5) * 0.7); g.add(tallo);
+        CIL(tallo, 0.003, 0.003, 0.2 + rr() * 0.08, 0, 0, 0, M.hoja, 5);
+        ESF(tallo, 0.03, 0, 0.22 + rr() * 0.06, 0, FLOR[i % 2], 0.8, 10);
+      }
+    }
+  },
+  frutero(g, W, D) {
+    const R = Math.min(W, D) / 2 - 0.01;
+    TORNO(g, [[0, 0], [0.06, 0], [0.065, 0.012], [R * 0.75, 0.05], [R, 0.085], [R - 0.006, 0.088]], 0, 0, 0, M.roble);
+    const piezas = [["naranja", 0.04], ["roja", 0.038], ["verde", 0.038], ["naranja", 0.04], ["limon", 0.034], ["roja", 0.038]];
+    piezas.forEach(([f, rad], i) => {
+      const a = (i / piezas.length) * Math.PI * 2;
+      ESF(g, rad, Math.cos(a) * R * 0.48, 0.035 + rad, Math.sin(a) * R * 0.48, FRUTA[f], f === "limon" ? 0.8 : 0.95, 14);
+    });
+    ESF(g, 0.04, 0.01, 0.12, 0, FRUTA.naranja, 0.95, 14); ESF(g, 0.036, -0.04, 0.115, 0.04, FRUTA.verde, 0.95, 14);
+    const ban = new THREE.Mesh(new THREE.TorusGeometry(0.075, 0.016, 8, 18, Math.PI * 0.65), FRUTA.banana);
+    ban.position.set(0.03, 0.13, -0.03); ban.rotation.set(-Math.PI / 2 + 0.3, 0, 2.2); ban.castShadow = true; g.add(ban);
+  },
   inodoro(g, W, D) {
     B(g, W - 0.04, 0.38, 0.18, 0, 0.4, -D / 2 + 0.09, M.loza);
     CIL(g, 0.17, 0.14, 0.4, 0, 0, 0.06, M.loza); CIL(g, 0.19, 0.19, 0.03, 0, 0.4, 0.06, M.loza);
   },
-  lavabo(g, W, D) { B(g, W, 0.6, D, 0, 0.2, 0, M.roble); B(g, W - 0.05, 0.08, D - 0.08, 0, 0.8, 0, M.loza); B(g, W * 0.8, 0.6, 0.02, 0, 1.1, -D / 2 + 0.01, mat(0xdde8ec, { roughness: 0.1, metalness: 0.3 })); },
+  lavabo(g, W, D) { B(g, W, 0.6, D, 0, 0.2, 0, M.roble); B(g, W - 0.05, 0.08, D - 0.08, 0, 0.8, 0, M.loza); B(g, W * 0.8, 0.6, 0.02, 0, 1.1, -D / 2 + 0.01, M.espejo); },
   ducha(g, W, D) {
     B(g, W, 0.05, D, 0, 0, 0, M.loza);
-    const vid = B(g, 0.01, 1.95, D * 0.6, -W / 2 + 0.005, 0.05, D / 2 - D * 0.3, M.vidrio, false);
+    B(g, 0.01, 1.95, D * 0.6, -W / 2 + 0.005, 0.05, D / 2 - D * 0.3, M.vidrio, false);
     B(g, W * 0.6, 1.95, 0.01, -W / 2 + W * 0.3, 0.05, D / 2 - 0.005, M.vidrio, false);
     CIL(g, 0.012, 0.012, 1.95, W / 2 - 0.15, 0.05, -D / 2 + 0.05, M.acero, 8); CIL(g, 0.1, 0.1, 0.02, W / 2 - 0.3, 2.0, -D / 2 + 0.2, M.acero);
   },
@@ -415,16 +684,75 @@ const PIEZA = {
   mesita(g, W, D) { CIL(g, 0.03, 0.03, 0.56, 0, 0, 0, M.negro, 8); CIL(g, W / 2, W / 2, 0.03, 0, 0.56, 0, M.roble, 24); CIL(g, 0.05, 0.04, 0.1, 0, 0.59, 0, M.terracota); },
 };
 
+const lamparas = [];
 function amueblar(clave, grupo) {
   for (const p of MUEBLES.filter((m) => m.p === clave)) {
     const vertical = p.f === "E" || p.f === "W";
     const W = vertical ? p.y1 - p.y0 : p.x1 - p.x0, D = vertical ? p.x1 - p.x0 : p.y1 - p.y0;
     const g = new THREE.Group();
     PIEZA[p.t](g, W, D, p);
+    if (LUZ[p.t]) {
+      const l = new THREE.PointLight(0xffb468, 0, 5.5, 2);
+      l.position.y = LUZ[p.t][0]; l.userData.i = LUZ[p.t][1]; l.visible = false;
+      g.add(l); lamparas.push(l);
+    }
     g.position.set((p.x0 + p.x1) / 2, 0.02 + (p.z || 0), -(p.y0 + p.y1) / 2);
     g.rotation.y = { S: 0, N: Math.PI, E: Math.PI / 2, W: -Math.PI / 2 }[p.f];
     grupo.add(g);
   }
+}
+
+// funde todas las mallas de un grupo en una por material (y por si proyectan sombra)
+function fusionar(root) {
+  root.updateMatrixWorld(true);
+  const inv = root.matrixWorld.clone().invert(), lotes = new Map(), quitar = [];
+  root.traverse((o) => {
+    if (!o.isMesh) return;
+    const k = o.material.uuid + (o.castShadow ? "+" : "-");
+    if (!lotes.has(k)) lotes.set(k, { mat: o.material, cast: o.castShadow, geos: [] });
+    const geo = o.geometry.clone().applyMatrix4(new THREE.Matrix4().multiplyMatrices(inv, o.matrixWorld));
+    for (const n of Object.keys(geo.attributes)) if (!["position", "normal", "uv"].includes(n)) geo.deleteAttribute(n);
+    lotes.get(k).geos.push(geo); quitar.push(o);
+  });
+  for (const o of quitar) { o.parent.remove(o); o.geometry.dispose(); }
+  for (const { mat, cast, geos } of lotes.values()) {
+    const m = new THREE.Mesh(mergeGeometries(geos), mat);
+    m.castShadow = cast; m.receiveShadow = true; root.add(m);
+  }
+}
+
+// ===================================================================== construir cada planta
+function construir(plan) {
+  const g = new THREE.Group(), est = new THREE.Group(), etq = new THREE.Group(), mue = new THREE.Group(), fx = new THREE.Group();
+  g.add(est, etq, mue, fx);
+  const xs = plan.cuartos.flatMap((c) => [c.x, c.x + c.w]), ys = plan.cuartos.flatMap((c) => [c.y, c.y + c.l]);
+  const x0 = Math.min(...xs) - T / 2, x1 = Math.max(...xs) + T / 2, y0 = Math.min(...ys) - T / 2, y1 = Math.max(...ys) + T / 2;
+  caja(est, x1 - x0, 0.2, y1 - y0, (x0 + x1) / 2, -0.2, -(y0 + y1) / 2, matLosa, false);
+  for (const c of plan.cuartos) {
+    // piso: las coordenadas de textura siguen al plano, así las tablas continúan de un ambiente a otro
+    const tile = c.tipo === "bano" ? 0.6 : c.tipo === "balcon" ? 0.8 : TILE_ROBLE;
+    const geo = new THREE.PlaneGeometry(c.w, c.l); geo.rotateX(-Math.PI / 2); geo.translate(c.x + c.w / 2, 0.02, -(c.y + c.l / 2));
+    const pos = geo.attributes.position, uv = geo.attributes.uv;
+    for (let i = 0; i < pos.count; i++) uv.setXY(i, pos.getX(i) / tile, -pos.getZ(i) / tile);
+    const piso = new THREE.Mesh(geo, PISO[c.tipo]); piso.receiveShadow = true; est.add(piso);
+    caja(est, c.w, 0.018, c.l, c.x + c.w / 2, 0, -(c.y + c.l / 2), matLosa, false);
+    // cielorraso: mira hacia abajo, así desde arriba no se ve (casa de muñecas) pero da sombra:
+    // la luz del sol solo entra por puertas, vanos y ventanas
+    if (!c.ext) {
+      const cg = new THREE.PlaneGeometry(c.w, c.l); cg.rotateX(Math.PI / 2); cg.translate(c.x + c.w / 2, H - 0.004, -(c.y + c.l / 2));
+      const cielo = new THREE.Mesh(cg, matCielo); cielo.castShadow = true; cielo.receiveShadow = false; est.add(cielo);
+    }
+    const a = c.ext ? c.w * c.l : (c.w - T) * (c.l - T);
+    const sp = etiqueta(c.n, `${fmt(a)} m² · ${fmt(a * 10.7639, 1)} ft²`, c.w < 2 ? 1.15 : 1.9);
+    sp.position.set(c.x + c.w / 2 + (c.dx || 0), 3.2, -(c.y + c.l / 2 + (c.dy || 0)));
+    etq.add(sp);
+  }
+  muros(plan, est, fx);
+  amueblar(plan.clave, mue);
+  fusionar(est); fusionar(mue);
+  const t = etiqueta(plan.nombre, plan.nivel, 3.6);
+  t.position.set((x0 + x1) / 2, 0.4, -(y0) + 1.6); etq.add(t);
+  return { g, etq, mue, fx, cx: (x0 + x1) / 2, cz: -(y0 + y1) / 2 };
 }
 
 const pb = construir(PB), pa = construir(PA);
@@ -432,42 +760,126 @@ const SEP = 15.5;                       // plantas lado a lado
 pa.g.position.x = SEP;
 scene.add(pb.g, pa.g);
 
-// ===================================================================== vistas y botones
-const vistas = {
-  ambas: { t: new THREE.Vector3((pb.cx + pa.cx + SEP) / 2 - 1.2, 0, pb.cz + 0.6), d: 30 },
-  pb: { t: new THREE.Vector3(pb.cx, 0, pb.cz), d: 15 },
-  pa: { t: new THREE.Vector3(pa.cx + SEP, 0, pa.cz), d: 15 },
+const terreno = new THREE.Mesh(new THREE.PlaneGeometry(400, 400), std(0xa9b58e, { roughness: 1 }, 0.3));
+terreno.rotation.x = -Math.PI / 2; terreno.position.y = -0.21; terreno.receiveShadow = true;
+scene.add(terreno);
+
+const MATS = new Set();
+scene.traverse((o) => { if (o.material && o.material.isMeshStandardMaterial) MATS.add(o.material); });
+
+// ===================================================================== día y noche
+let noche = 0, nocheObj = 0;
+const lerp = (a, b, k) => a + (b - a) * k;
+function aplicarLuz(k) {
+  sol.intensity = lerp(3.0, 0, k);
+  hemi.intensity = lerp(0.9, 0.05, k);
+  hemi.color.lerpColors(CIELO_DIA, CIELO_NOCHE, k);
+  scene.background.lerpColors(FONDO_DIA, FONDO_NOCHE, k); scene.fog.color.copy(scene.background);
+  renderer.toneMappingExposure = lerp(1.0, 1.15, k);
+  for (const m of MATS) m.envMapIntensity = (m.userData.env ?? 0.6) * lerp(1, 0.1, k);
+  M.luz.emissiveIntensity = lerp(0, 2.2, k);
+  matCortina.emissiveIntensity = 1 - k;
+  matHaz.opacity = 1 - k;
+  for (const l of lamparas) { l.intensity = l.userData.i * k; l.visible = k > 0.002; }
+}
+aplicarLuz(0);
+
+// ===================================================================== cámara: vistas, viaje inicial
+const V = (x, y, z) => new THREE.Vector3(x, y, z);
+function aerea(t, d) { return { pos: V(t.x, d * 0.92, t.z + d * 0.42), tgt: t, fov: 40 }; }
+const VISTAS = {
+  ambas: () => aerea(V((pb.cx + pa.cx + SEP) / 2 - 1.2, 0, pb.cz + 0.6), 30),
+  pb: () => aerea(V(pb.cx, 0, pb.cz), 15),
+  pa: () => aerea(V(pa.cx + SEP, 0, pa.cz), 15),
+  // de pie junto al comedor, a 1,55 m, mirando al estar y a los vanos del frente
+  interior: () => ({ pos: V(7.35, 1.55, -3.35), tgt: V(2.2, 0.8, -2.5), fov: 60 }),
 };
-let actual = "ambas";
-function irA(v) {
-  const o = vistas[v];
-  controls.target.copy(o.t);
-  camera.position.set(o.t.x, o.d * 0.92, o.t.z + o.d * 0.42);
-  controls.update();
+let modo = "ambas", tween = null, etqOn = true;
+const easing = (u) => (u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2);
+
+function limites(nombre) {
+  if (nombre === "interior") Object.assign(controls, { minDistance: 0.6, maxDistance: 5.5, minPolarAngle: 0.5, maxPolarAngle: 1.62, panSpeed: 0.6 });
+  else Object.assign(controls, { minDistance: 3, maxDistance: 80, minPolarAngle: 0, maxPolarAngle: Math.PI / 2 - 0.05, panSpeed: 1 });
 }
-function mostrar(v) {
-  actual = v;
-  pb.g.visible = v !== "pa"; pa.g.visible = v !== "pb";
-  for (const id of ["ambas", "pb", "pa"]) document.getElementById("b-" + id).classList.toggle("on", id === v);
-  irA(v);
+function visibilidad() {
+  pb.g.visible = modo !== "pa";
+  pa.g.visible = modo === "ambas" || modo === "pa";
+  for (const p of [pb, pa]) p.etq.visible = etqOn && modo !== "interior";
+  renderer.shadowMap.needsUpdate = true;
 }
-document.getElementById("b-ambas").onclick = () => mostrar("ambas");
-document.getElementById("b-pb").onclick = () => mostrar("pb");
-document.getElementById("b-pa").onclick = () => mostrar("pa");
-document.getElementById("b-vista").onclick = () => irA(actual);
-function toggle(id, grupos) {
-  const b = document.getElementById(id);
-  b.onclick = () => { const on = !b.classList.contains("on"); b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); grupos.forEach((g) => (g.visible = on)); };
+function viaje(nombre, dur = 2.0) {
+  const d = VISTAS[nombre]();
+  const p0 = camera.position.clone(), p1 = d.pos;
+  let c1 = p0.clone().lerp(p1, 1 / 3), c2 = p0.clone().lerp(p1, 2 / 3);
+  if (nombre === "interior") {           // baja por delante de la casa y entra por los vanos del frente
+    c1 = V(lerp(p0.x, p1.x, 0.5), p0.y * 0.55, p0.z + 2);
+    c2 = V(p1.x - 0.4, p1.y + 0.5, p1.z + 5.5);
+  } else if (modo === "interior") {      // sale por el frente y sube
+    c1 = V(p0.x - 0.4, p0.y + 0.5, p0.z + 5.5);
+    c2 = V(lerp(p0.x, p1.x, 0.5), p1.y * 0.55, p1.z + 2);
+  }
+  const previo = modo;
+  modo = nombre;
+  for (const id of ["ambas", "pb", "pa", "interior"]) document.getElementById("b-" + id).classList.toggle("on", id === nombre);
+  pb.g.visible = true; if (nombre === "ambas" || nombre === "pa" || previo === "ambas" || previo === "pa") pa.g.visible = true;
+  for (const p of [pb, pa]) p.etq.visible = etqOn && nombre !== "interior";
+  controls.enabled = false;
+  tween = { u: 0, dur, p0, c1, c2, p1, t0: controls.target.clone(), t1: d.tgt, f0: camera.fov, f1: d.fov,
+    fin() { controls.enabled = true; limites(nombre); visibilidad(); } };
 }
-toggle("b-etq", [pb.etq, pa.etq]);
-toggle("b-mue", [pb.mue, pa.mue]);
-mostrar("ambas");
+function avanzar(dt) {
+  if (!tween) return;
+  tween.u = Math.min(1, tween.u + dt / tween.dur);
+  const e = easing(tween.u), s = 1 - e;
+  camera.position.set(0, 0, 0)
+    .addScaledVector(tween.p0, s * s * s).addScaledVector(tween.c1, 3 * s * s * e)
+    .addScaledVector(tween.c2, 3 * s * e * e).addScaledVector(tween.p1, e * e * e);
+  controls.target.lerpVectors(tween.t0, tween.t1, e);
+  camera.fov = lerp(tween.f0, tween.f1, e); camera.updateProjectionMatrix();
+  camera.lookAt(controls.target);
+  if (tween.u >= 1) { const t = tween; tween = null; t.fin(); }
+}
+
+let intro = setTimeout(() => viaje("interior", 5.5), 2400);
+const elegir = (n) => () => { clearTimeout(intro); viaje(n); };
+for (const n of ["ambas", "pb", "pa", "interior"]) document.getElementById("b-" + n).onclick = elegir(n);
+renderer.domElement.addEventListener("pointerdown", () => { if (tween) tween.u = 1 - 1e-6; });
+const bNoche = document.getElementById("b-noche");
+bNoche.onclick = () => {
+  nocheObj = nocheObj ? 0 : 1;
+  bNoche.textContent = nocheObj ? "Día" : "Noche";
+  bNoche.setAttribute("aria-pressed", String(!!nocheObj)); bNoche.classList.toggle("on", !!nocheObj);
+};
+const bEtq = document.getElementById("b-etq");
+bEtq.onclick = () => { etqOn = !etqOn; bEtq.classList.toggle("on", etqOn); bEtq.setAttribute("aria-pressed", etqOn); visibilidad(); };
+const bMue = document.getElementById("b-mue");
+bMue.onclick = () => { const on = !bMue.classList.contains("on"); bMue.classList.toggle("on", on); bMue.setAttribute("aria-pressed", on); pb.mue.visible = pa.mue.visible = on; renderer.shadowMap.needsUpdate = true; };
+
+{ const d = VISTAS.ambas(); camera.position.copy(d.pos); controls.target.copy(d.tgt); camera.fov = d.fov; camera.updateProjectionMatrix(); limites("ambas"); visibilidad(); }
 
 window.addEventListener("resize", () => {
   camera.aspect = window.innerWidth / window.innerHeight; camera.updateProjectionMatrix();
   renderer.setSize(window.innerWidth, window.innerHeight);
 });
-renderer.setAnimationLoop(() => { controls.update(); renderer.render(scene, camera); });
+
+// ===================================================================== bucle a 60 fps
+const reloj = new THREE.Clock(), fpsEl = document.getElementById("fps");
+let acc = 0, cuadros = 0, lentos = 0;
+renderer.setAnimationLoop(() => {
+  const dt = Math.min(reloj.getDelta(), 0.1);
+  avanzar(dt);
+  if (noche !== nocheObj) { noche = nocheObj > noche ? Math.min(1, noche + dt / 1.5) : Math.max(0, noche - dt / 1.5); aplicarLuz(easing(noche)); }
+  if (!tween) controls.update();
+  renderer.render(scene, camera);
+  acc += dt; cuadros++;
+  if (acc >= 1) {   // medidor y resolución adaptable
+    const fps = cuadros / acc;
+    fpsEl.textContent = `${Math.round(fps)} fps · ${renderer.info.render.calls} llamadas · resolución ${pr.toFixed(2)}×`;
+    if (PR_FIJO === null && fps < 50 && pr > 0.75) { if (++lentos >= 2) { pr = Math.max(0.75, pr - 0.25); renderer.setPixelRatio(pr); lentos = 0; } } else lentos = 0;
+    acc = 0; cuadros = 0;
+  }
+});
+window.__app = { camera, controls, viaje, info: () => renderer.info.render, ponerNoche: (k) => { nocheObj = noche = k; aplicarLuz(k); }, saltar: () => { if (tween) tween.u = 1 - 1e-6; } };
 window.__listo = true;
 </script>
 <script>
