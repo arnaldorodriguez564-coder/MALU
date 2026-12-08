@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Residencia tipo quinta · Recorrido (versión 2)</title>
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #0d0c0b; font-family: Calibri, "Segoe UI", Arial, sans-serif; }
+  #app { position: fixed; inset: 0; }
+  #letrero { position: fixed; left: 50%; bottom: 46px; transform: translateX(-50%); color: #fff; background: rgba(24,22,20,.55); border-radius: 14px; padding: 11px 26px 10px; opacity: 0; pointer-events: none; backdrop-filter: blur(4px); }
+  #letrero-texto { font-family: Cambria, Georgia, serif; font-size: 34px; letter-spacing: .3px; white-space: nowrap; }
+  #fundido { position: fixed; inset: 0; background: #0d0c0b; opacity: 1; pointer-events: none; }
+  #titulo { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; color: #fff; text-align: center; opacity: 0; pointer-events: none; text-shadow: 0 2px 18px rgba(0,0,0,.55); background: radial-gradient(ellipse at center, rgba(0,0,0,.30), rgba(0,0,0,0) 62%); }
+  #titulo .a { font: 600 21px Calibri, Arial, sans-serif; letter-spacing: 4px; text-transform: uppercase; color: #f1d9b5; }
+  #titulo .b { font: 600 72px Cambria, Georgia, serif; margin: 10px 0 8px; }
+  #titulo .c { font: 25px Calibri, Arial, sans-serif; opacity: .92; }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="letrero"><div id="letrero-texto"></div></div>
+<div id="titulo"></div>
+<div id="fundido"></div>
+<script type="application/json" id="escalas-datos">__ESCALAS__</script>
+__DATOS__
+<script>__APP__</script>
+</body>
+</html>

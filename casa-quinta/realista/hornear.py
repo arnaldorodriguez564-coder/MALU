@@ -18,8 +18,10 @@ paso = args[0] if args else "preparar"
 def opt(k, d):
     return type(d)(args[args.index(k) + 1]) if k in args else d
 
-GRUPOS = {"PB": opt("--pb", 2048), "PA": opt("--pa", 2048), "EXT": opt("--ext", 1024)}
-LM = os.path.join(AQUI, "lm"); WEB = os.path.join(AQUI, "web")
+DIR = os.environ.get("CASA_DIR", AQUI)        # versión 2 (casa en el lote): CASA_DIR=v2
+if DIR == AQUI: GRUPOS = {"PB": opt("--pb", 2048), "PA": opt("--pa", 2048), "EXT": opt("--ext", 1024)}
+else: GRUPOS = {"PB": 2048, "PA": 2048, "EXT": 2048, "MUR": 2048, "VEC": 1024}
+LM = os.path.join(DIR, "lm"); WEB = os.path.join(DIR, "web")
 os.makedirs(LM, exist_ok=True); os.makedirs(WEB, exist_ok=True)
 
 
@@ -106,10 +108,10 @@ def empaquetar(trozos, res):
 
 
 def preparar():
-    bpy.ops.wm.open_mainfile(filepath=os.path.join(AQUI, "casa.blend"))
+    bpy.ops.wm.open_mainfile(filepath=os.path.join(DIR, "casa.blend"))
     for g in GRUPOS:
         col = bpy.data.collections[g]
-        obs = [o for o in col.objects if o.type == "MESH" and "VIDRIO" not in o.name]
+        obs = [o for o in col.objects if o.type == "MESH" and "VIDRIO" not in o.name and "AGUA" not in o.name]
         seleccionar(obs)
         bpy.ops.object.make_single_user(object=True, obdata=True)
         bpy.ops.object.convert(target="MESH")          # aplica modificadores (solidify, subsurf)
@@ -132,7 +134,7 @@ def preparar():
         ob = bpy.context.view_layer.objects.active; ob.name = ob.data.name = f"{g}_lm"
         ob.data.uv_layers.active = ob.data.uv_layers["lm"]; ob.data.uv_layers["UVMap"].active_render = True
         print(g, len(ob.data.polygons), "caras", flush=True)
-    bpy.ops.wm.save_as_mainfile(filepath=os.path.join(AQUI, "casa_lm.blend"))
+    bpy.ops.wm.save_as_mainfile(filepath=os.path.join(DIR, "casa_lm.blend"))
 
 
 # ------------------------------------------------------------------ eliminación de ruido (OIDN de Blender)
@@ -169,7 +171,7 @@ def srgb(x):
 
 
 def hornear(modo):
-    bpy.ops.wm.open_mainfile(filepath=os.path.join(AQUI, "casa_lm.blend"))
+    bpy.ops.wm.open_mainfile(filepath=os.path.join(DIR, "casa_lm.blend"))
     from luces import luz_dia, luz_noche, ajustes_render
     ajustes_render(); (luz_noche if modo == "noche" else luz_dia)()
     sc = bpy.context.scene
@@ -217,7 +219,7 @@ def guardar(g, modo):
     rgb = np.load(os.path.join(LM, f"{g}_{modo}_crudo.npy")).astype(np.float32)
     vacio = rgb.max(axis=2) <= 1e-6
     rgb = np.maximum(oidn(rgb), 0); rgb[vacio] = 0
-    if g == "EXT":   # bajo la casa no llega luz; si se oculta una planta, ahí se ve pasto como el de al lado
+    if g == "EXT" and DIR == AQUI:   # bajo la casa no llega luz; si se oculta una planta, ahí se ve pasto como el de al lado
         lum = rgb.mean(axis=2); vacio |= lum < 0.04 * np.median(lum[~vacio])
     valido = ~vacio
     esc = float(np.percentile(rgb.max(axis=2)[valido], 99.7)) if valido.any() else 1.0
@@ -234,7 +236,7 @@ def guardar(g, modo):
 
 
 def exportar():
-    bpy.ops.wm.open_mainfile(filepath=os.path.join(AQUI, "casa_lm.blend"))
+    bpy.ops.wm.open_mainfile(filepath=os.path.join(DIR, "casa_lm.blend"))
     for o in list(bpy.data.objects):
         if o.type != "MESH": bpy.data.objects.remove(o)
     for m in bpy.data.materials:

@@ -25,6 +25,19 @@ RECETAS = {
     "ladrillo":     ("red_brick", 1.2, None, 1.0, False, 1024),
     "cesped":       ("sparse_grass", 2.5, (118, 128, 76), 1.0, False, 1024),
     "concreto":     ("smooth_concrete_floor", 2.0, (176, 172, 165), 0.7, True, 512),
+    # ---- exterior (versión 2: lote, muralla y piscina)
+    "revoque":      ("white_plaster_rough_01", 1.6, (204, 199, 191), 0.55, True, 1024),
+    "fachada":      ("white_plaster_rough_01", 1.6, (150, 136, 122), 0.45, True, 1024),
+    "grafito":      ("white_plaster_rough_01", 1.6, (58, 60, 63), 0.35, True, 512),
+    "piedra":       ("stacked_stone_wall", 1.1, (168, 150, 128), 1.1, False, 1024),
+    "deck":         ("wood_floor_deck", 1.6, (150, 116, 98), 0.8, False, 1024),
+    "canto":        ("clean_pebbles", 0.7, (226, 220, 210), 1.6, False, 1024),
+    "laja":         ("concrete_floor_painted", 1.0, (150, 150, 146), 0.5, True, 512),
+    "vereda":       ("rectangular_paving", 2.0, (172, 168, 162), 0.8, True, 1024),
+    "borde":        ("rectangular_paving", 1.2, (168, 116, 84), 0.8, False, 512),
+    "mosaico":      ("marble_mosaic_tiles", 0.8, (150, 205, 210), 0.55, False, 1024),
+    "empedrado":    ("cobblestone_floor_05", 2.4, None, 1.0, False, 1024),
+    "cesped2":      ("leafy_grass", 2.0, (104, 132, 56), 1.0, False, 1024),
 }
 def ajustar(src, color, contraste, gris, px):
     im = Image.open(src).convert("RGB").resize((px, px), Image.LANCZOS)

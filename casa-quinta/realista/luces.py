@@ -2,6 +2,7 @@
 import bpy, json, math, os
 from mathutils import Vector
 AQUI = os.path.dirname(os.path.abspath(__file__))
+DIR = os.environ.get("CASA_DIR", AQUI)   # carpeta de la versión (lamparas.json)
 
 
 def lin(rgb):
@@ -30,6 +31,7 @@ def luz_dia():
     sol.data.energy = 5.5; sol.data.angle = math.radians(3.0); sol.data.color = (1.0, 0.86, 0.68)
     sol.hide_render = False
     bpy.data.materials["pantalla"].node_tree.nodes["Principled BSDF"].inputs["Emission Strength"].default_value = 0.0
+    if bpy.data.materials.get("aplique"): bpy.data.materials["aplique"].node_tree.nodes["Principled BSDF"].inputs["Emission Strength"].default_value = 0.0
     for o in bpy.data.objects:
         if o.name.startswith("noche_"): o.hide_render = True
     plafones_luz()
@@ -38,7 +40,7 @@ def luz_dia():
 def plafones_luz():
     """Luz de los plafones de los cuartos sin ventana: encendida de día y de noche."""
     if not any(o.name.startswith("plafonluz_") for o in bpy.data.objects):
-        for i, l in enumerate(json.load(open(os.path.join(AQUI, "lamparas.json")))):
+        for i, l in enumerate(json.load(open(os.path.join(DIR, "lamparas.json")))):
             if l["tipo"] != "plafon": continue
             ld = bpy.data.lights.new(f"plafonluz_{i}", "AREA"); ld.shape = "DISK"; ld.size = 0.3
             ld.energy = 3 * l["area"] + 10; ld.color = (1.0, 0.88, 0.74)
@@ -51,11 +53,16 @@ def luz_noche():
     bg = w.node_tree.nodes["Background"]; bg.inputs[0].default_value = (0.012, 0.016, 0.03, 1); bg.inputs[1].default_value = 1.0
     if bpy.data.objects.get("sol"): bpy.data.objects["sol"].hide_render = True
     bpy.data.materials["pantalla"].node_tree.nodes["Principled BSDF"].inputs["Emission Strength"].default_value = 3.0
+    if bpy.data.materials.get("aplique"): bpy.data.materials["aplique"].node_tree.nodes["Principled BSDF"].inputs["Emission Strength"].default_value = 8.0
     if not any(o.name.startswith("noche_") for o in bpy.data.objects):
-        for i, l in enumerate(json.load(open(os.path.join(AQUI, "lamparas.json")))):
+        for i, l in enumerate(json.load(open(os.path.join(DIR, "lamparas.json")))):
             if l["tipo"] == "plafon": continue
-            ld = bpy.data.lights.new(f"noche_{i}", "POINT"); ld.energy = {"pie": 60, "mesa": 30, "colgante": 70}[l["tipo"]]
-            ld.color = (1.0, 0.72, 0.45); ld.shadow_soft_size = 0.06
+            foco = l["tipo"] == "foco"
+            ld = bpy.data.lights.new(f"noche_{i}", "SPOT" if foco else "POINT")
+            ld.energy = {"pie": 60, "mesa": 30, "colgante": 70, "aplique": 18, "foco": 45, "pileta": 70}[l["tipo"]]
+            ld.color = {"pie": (1.0, 0.72, 0.45), "mesa": (1.0, 0.72, 0.45), "colgante": (1.0, 0.72, 0.45), "pileta": (0.75, 0.92, 1.0)}.get(l["tipo"], (1.0, 0.78, 0.55))
+            ld.shadow_soft_size = 0.06
+            if foco: ld.spot_size = math.radians(80); ld.spot_blend = 0.6
             ob = bpy.data.objects.new(f"noche_{i}", ld); ob.location = (l["x"], l["y"], l["z"]); bpy.data.collections["EXT"].objects.link(ob)
     for o in bpy.data.objects:
         if o.name.startswith("noche_"): o.hide_render = False
