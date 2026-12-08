@@ -581,10 +581,76 @@ def soldar_t(tol=0.0005):
     print("uniones en T cosidas:", total)
 
 
+def quitar_internas():
+    """Caras de tabiques que quedan dentro de otro muro: de canto sobre la superficie se ven como una
+    línea de un píxel. Una cara es interna si el punto justo delante de ella está encerrado en material:
+    al menos cuatro de los cinco rayos por los ejes que no vuelven sobre ella chocan con el revés de otra cara."""
+    from mathutils.bvhtree import BVHTree
+    obs = [o for o in bpy.data.objects if o.type == "MESH" and ESTRUCTURA.match(o.name) and o.name.startswith(("PB_", "PA_"))]
+    V, F = [], []
+    for o in obs:
+        M = o.matrix_world; b = len(V)
+        V += [M @ v.co for v in o.data.vertices]; F += [[b + i for i in p.vertices] for p in o.data.polygons]
+    arbol = BVHTree.FromPolygons(V, F)
+    ejes = [Vector(e) for e in ((1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0), (0, 0, 1), (0, 0, -1))]
+    def reves(o_, d):
+        loc, n, i, dist = arbol.ray_cast(o_, d, 30.0)
+        return loc is not None and n.dot(d) > 0
+    total = 0
+    for o in [o for o in obs if re.search("muros|fachada|portico", o.name)]:
+        M = o.matrix_world; N = M.to_3x3()
+        malas = []
+        for p in o.data.polygons:
+            n = (N @ p.normal).normalized(); c = M @ p.center + n * 0.002
+            if sum(reves(c, e) for e in ejes if e.dot(n) > -0.99) >= 4: malas.append(p.index)  # sin el rayo que vuelve a la propia cara
+        if malas:
+            bm = bmesh.new(); bm.from_mesh(o.data); bm.faces.ensure_lookup_table()
+            bmesh.ops.delete(bm, geom=[bm.faces[i] for i in malas], context="FACES_ONLY")
+            bm.to_mesh(o.data); bm.free(); total += len(malas)
+    print("caras internas quitadas:", total)
+
+
+def quitar_juntas(tol=0.002):
+    """Caras opuestas en el mismo plano (dos tramos de muro que se tocan, un mueble contra la pared):
+    la menor está tapada por la otra y se borra; si son iguales, la junta es interna y se borran las dos."""
+    obs = [o for o in bpy.data.objects if o.type == "MESH" and ESTRUCTURA.match(o.name)]
+    caras = []
+    for o in obs:
+        M = o.matrix_world
+        for p in o.data.polygons:
+            n = (M.to_3x3() @ p.normal).normalized()
+            ax = max(range(3), key=lambda i: abs(n[i]))
+            if abs(n[ax]) < 0.999 or p.area < 1e-5: continue
+            vs = [M @ o.data.vertices[i].co for i in p.vertices]
+            u, w = [i for i in range(3) if i != ax]
+            bb = (min(v[u] for v in vs), max(v[u] for v in vs), min(v[w] for v in vs), max(v[w] for v in vs))
+            caras.append((ax, n[ax] > 0, sum(v[ax] for v in vs) / len(vs), bb, o.name, p.index))
+    cubo = {}
+    for c in caras: cubo.setdefault((c[0], round(c[2] / tol)), []).append(c)
+    dentro = lambda a, b, e=0.001: b[0] - e <= a[0] and a[1] <= b[1] + e and b[2] - e <= a[2] and a[3] <= b[3] + e
+    borrar = set()
+    for (ax, k), L in cubo.items():
+        L2 = L + cubo.get((ax, k + 1), [])
+        for i, a in enumerate(L):
+            for b in L2[i + 1:]:
+                if a[1] == b[1] or abs(a[2] - b[2]) > tol: continue
+                if dentro(a[3], b[3]): borrar.add(a[4:])
+                if dentro(b[3], a[3]): borrar.add(b[4:])
+    por = {}
+    for nombre, i in borrar: por.setdefault(nombre, []).append(i)
+    for nombre, idx in por.items():
+        o = bpy.data.objects[nombre]; bm = bmesh.new(); bm.from_mesh(o.data); bm.faces.ensure_lookup_table()
+        bmesh.ops.delete(bm, geom=[bm.faces[i] for i in idx], context="FACES_ONLY")
+        bm.to_mesh(o.data); bm.free()
+    print("juntas internas quitadas:", len(borrar))
+
+
 if __name__ == "__main__":
     casa(); muralla(); frente(); suelos(); deck(); vecinos(); vegetacion()
     for _ in range(3): limpiar_coplanares()  # una cara resuelta puede tapar a otra: varias pasadas
+    quitar_juntas()
     soldar_t()
+    quitar_internas()
     f = os.path.join(V2, "lamparas.json"); L = json.load(open(f)); L += LAMP; json.dump(L, open(f, "w"), indent=1)
     from luces import luz_dia, ajustes_render
     luz_dia(); ajustes_render()
