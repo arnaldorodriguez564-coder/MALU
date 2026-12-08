@@ -23,7 +23,7 @@
 <div id="app"></div>
 <div id="panel">
   <h1>Residencia tipo quinta</h1>
-  <p>Modelo a escala de las láminas A-01 y A-02. Muros de 2,70 m, sin techo. Arrastra para girar, rueda para acercar, clic derecho para desplazar.</p>
+  <p>Modelo a escala de las láminas A-01 y A-02. Muros de 2,70 m, sin techo. Amueblado en estilo escandinavo cálido. Arrastra para girar, rueda para acercar, clic derecho para desplazar.</p>
   <div class="row" role="group" aria-label="Plantas visibles">
     <button id="b-ambas" class="on">Ambas plantas</button>
     <button id="b-pb">Planta baja</button>
@@ -46,6 +46,7 @@
 </div>
 <div id="err">No se pudo cargar Three.js desde el CDN. Revisa la conexión a internet y recarga la página.</div>
 
+<script type="application/json" id="muebles-datos">[{"p":"pb","r":"Estar - Comedor","g":"living","t":"alfombra","x0":0.55,"y0":1.15,"x1":3.45,"y1":3.65,"f":"E","obs":false},{"p":"pb","r":"Estar - Comedor","g":"living","t":"sofa","x0":0.075,"y0":1.3,"x1":0.975,"y1":3.5,"f":"E"},{"p":"pb","r":"Estar - Comedor","g":"living","t":"mesa_centro","x0":1.4,"y0":1.8,"x1":2.0,"y1":3.0,"f":"E"},{"p":"pb","r":"Estar - Comedor","g":"living","t":"sillon","x0":2.5,"y0":1.55,"x1":3.3,"y1":2.35,"f":"W"},{"p":"pb","r":"Estar - Comedor","g":"living","t":"sillon","x0":2.5,"y0":2.45,"x1":3.3,"y1":3.25,"f":"W"},{"p":"pb","r":"Estar - Comedor","g":"living","t":"lampara_pie","x0":0.15,"y0":3.6,"x1":0.5,"y1":3.95,"f":"E"},{"p":"pb","r":"Estar - Comedor","g":"planta1","t":"planta","x0":0.15,"y0":0.15,"x1":0.6,"y1":0.6,"f":"N","h":1.4},{"p":"pb","r":"Estar - Comedor","g":"comedor","t":"mesa_comedor","x0":5.05,"y0":1.75,"x1":6.85,"y1":2.65,"f":"N"},{"p":"pb","r":"Estar - Comedor","g":"comedor","t":"silla","x0":5.125,"y0":1.25,"x1":5.575,"y1":1.7,"f":"N"},{"p":"pb","r":"Estar - Comedor","g":"comedor","t":"silla","x0":5.725,"y0":1.25,"x1":6.175,"y1":1.7,"f":"N"},{"p":"pb","r":"Estar - Comedor","g":"comedor","t":"silla","x0":6.325,"y0":1.25,"x1":6.775,"y1":1.7,"f":"N"},{"p":"pb","r":"Estar - Comedor","g":"comedor","t":"silla","x0":5.125,"y0":2.7,"x1":5.575,"y1":3.15,"f":"S"},{"p":"pb","r":"Estar - Comedor","g":"comedor","t":"silla","x0":5.725,"y0":2.7,"x1":6.175,"y1":3.15,"f":"S"},{"p":"pb","r":"Estar - Comedor","g":"comedor","t":"silla","x0":6.325,"y0":2.7,"x1":6.775,"y1":3.15,"f":"S"},{"p":"pb","r":"Estar - Comedor","g":"comedor","t":"colgante","x0":5.75,"y0":2.0,"x1":6.15,"y1":2.4,"f":"N","obs":false},{"p":"pb","r":"Estar","g":"aparador","t":"aparador","x0":0.6,"y0":5.675,"x1":2.4,"y1":6.075,"f":"S"},{"p":"pb","r":"Estar","g":"aparador","t":"lampara_mesa","x0":2.0,"y0":5.75,"x1":2.3,"y1":6.05,"f":"S","obs":false,"z":0.75},{"p":"pb","r":"Estar","g":"planta2","t":"planta","x0":0.15,"y0":5.65,"x1":0.5,"y1":6.0,"f":"S","h":1.1},{"p":"pb","r":"Estar","g":"planta3","t":"planta","x0":5.65,"y0":5.65,"x1":6.05,"y1":6.05,"f":"S","h":1.6},{"p":"pb","r":"Quincho","g":"cocina","t":"heladera","x0":9.05,"y0":2.025,"x1":9.75,"y1":2.625,"f":"S","run":"k1a"},{"p":"pb","r":"Quincho","g":"cocina","t":"bajo_pileta","x0":10.35,"y0":2.025,"x1":11.15,"y1":2.625,"f":"S","run":"k1a"},{"p":"pb","r":"Quincho","g":"cocina","t":"bajo_coccion","x0":9.75,"y0":2.025,"x1":10.35,"y1":2.625,"f":"S","run":"k1a"},{"p":"pb","r":"Quincho","g":"cocina","t":"bajo","x0":11.15,"y0":2.025,"x1":11.775,"y1":2.625,"f":"S","run":"k1a"},{"p":"pb","r":"Quincho","g":"cocina","t":"bajo","x0":11.175,"y0":1.3,"x1":11.775,"y1":2.025,"f":"W","run":"k1b"},{"p":"pb","r":"Quincho","g":"cocina","t":"churrasquera","x0":11.175,"y0":0.3,"x1":11.775,"y1":1.3,"f":"W","run":"k1b"},{"p":"pb","r":"Quincho","g":"cocina","t":"alacena","x0":9.75,"y0":2.275,"x1":11.775,"y1":2.625,"f":"S","obs":false},{"p":"pb","r":"Quincho","g":"cocina","t":"campana","x0":9.75,"y0":2.175,"x1":10.35,"y1":2.625,"f":"S","obs":false},{"p":"pb","r":"Baño 1","g":"san1","t":"inodoro","x0":6.275,"y0":5.63,"x1":6.975,"y1":6.05,"f":"E"},{"p":"pb","r":"Baño 1","g":"san2","t":"inodoro","x0":6.275,"y0":4.88,"x1":6.975,"y1":5.3,"f":"E"},{"p":"pb","r":"Lav.","g":"san3","t":"lavabo","x0":8.75,"y0":5.625,"x1":9.3,"y1":6.075,"f":"S"},{"p":"pb","r":"Baño 2","g":"san4","t":"inodoro","x0":11.075,"y0":5.63,"x1":11.775,"y1":6.05,"f":"W"},{"p":"pb","r":"Baño 2","g":"san5","t":"inodoro","x0":11.075,"y0":4.88,"x1":11.775,"y1":5.3,"f":"W"},{"p":"pa","r":"Dormitorio","g":"camas","t":"cama","x0":0.075,"y0":5.175,"x1":1.975,"y1":6.075,"f":"E"},{"p":"pa","r":"Dormitorio","g":"camas","t":"cama","x0":0.075,"y0":3.225,"x1":1.975,"y1":4.125,"f":"E"},{"p":"pa","r":"Dormitorio","g":"camas","t":"mesa_luz","x0":0.075,"y0":4.45,"x1":0.475,"y1":4.85,"f":"E"},{"p":"pa","r":"Dormitorio","g":"camas","t":"lampara_mesa","x0":0.125,"y0":4.5,"x1":0.425,"y1":4.8,"f":"E","obs":false,"z":0.5},{"p":"pa","r":"Dormitorio","g":"ropero1","t":"ropero","x0":3.305,"y0":4.675,"x1":3.905,"y1":6.075,"f":"W"},{"p":"pa","r":"Dormitorio","g":"planta4","t":"planta","x0":3.425,"y0":5.6,"x1":3.785,"y1":5.96,"f":"N","h":0.45,"obs":false,"z":2.1},{"p":"pa","r":"Circulación","g":"aparador2","t":"aparador","x0":0.4,"y0":2.675,"x1":1.6,"y1":3.075,"f":"S"},{"p":"pa","r":"Circulación","g":"aparador2","t":"lampara_mesa","x0":1.2,"y0":2.75,"x1":1.5,"y1":3.05,"f":"S","obs":false,"z":0.75},{"p":"pa","r":"Circulación","g":"planta5","t":"planta","x0":0.12,"y0":1.28,"x1":0.47,"y1":1.63,"f":"N","h":1.2},{"p":"pa","r":"Sala","g":"living2","t":"alfombra","x0":4.95,"y0":1.25,"x1":6.95,"y1":3.075,"f":"S","obs":false},{"p":"pa","r":"Sala","g":"living2","t":"sofa","x0":4.97,"y0":2.225,"x1":6.92,"y1":3.075,"f":"S"},{"p":"pa","r":"Sala","g":"living2","t":"mesa_centro","x0":5.45,"y0":1.4,"x1":6.45,"y1":1.85,"f":"S"},{"p":"pa","r":"Sala","g":"living2","t":"lampara_pie","x0":6.97,"y0":2.65,"x1":7.32,"y1":3.0,"f":"S"},{"p":"pa","r":"Sala","g":"planta6","t":"planta","x0":7.42,"y0":2.65,"x1":7.8,"y1":3.03,"f":"S","h":1.5},{"p":"pa","r":"Mini cocina","g":"cocina2","t":"bajo_pileta","x0":11.175,"y0":1.225,"x1":11.775,"y1":2.025,"f":"W","run":"k2"},{"p":"pa","r":"Mini cocina","g":"cocina2","t":"bajo_coccion","x0":11.175,"y0":2.025,"x1":11.775,"y1":2.625,"f":"W","run":"k2"},{"p":"pa","r":"Mini cocina","g":"cocina2","t":"alacena","x0":11.425,"y0":1.225,"x1":11.775,"y1":2.625,"f":"W","obs":false},{"p":"pa","r":"Suite","g":"cama3","t":"cama","x0":4.055,"y0":3.85,"x1":6.055,"y1":5.45,"f":"E"},{"p":"pa","r":"Suite","g":"cama3","t":"mesa_luz","x0":4.055,"y0":3.4,"x1":4.455,"y1":3.8,"f":"E"},{"p":"pa","r":"Suite","g":"cama3","t":"mesa_luz","x0":4.055,"y0":5.5,"x1":4.455,"y1":5.9,"f":"E"},{"p":"pa","r":"Suite","g":"cama3","t":"lampara_mesa","x0":4.105,"y0":3.45,"x1":4.405,"y1":3.75,"f":"E","obs":false,"z":0.5},{"p":"pa","r":"Suite","g":"cama3","t":"lampara_mesa","x0":4.105,"y0":5.55,"x1":4.405,"y1":5.85,"f":"E","obs":false,"z":0.5},{"p":"pa","r":"Suite","g":"ropero2","t":"ropero","x0":7.235,"y0":4.3,"x1":7.835,"y1":6.075,"f":"W"},{"p":"pa","r":"Baño","g":"san6","t":"lavabo","x0":9.0,"y0":5.625,"x1":9.6,"y1":6.075,"f":"S"},{"p":"pa","r":"Baño","g":"san7","t":"inodoro","x0":9.9,"y0":5.375,"x1":10.32,"y1":6.075,"f":"S"},{"p":"pa","r":"Baño","g":"san8","t":"ducha","x0":10.875,"y0":5.175,"x1":11.775,"y1":6.075,"f":"S"},{"p":"pa","r":"Balcón izq.","g":"balc1","t":"planta","x0":0.15,"y0":0.15,"x1":0.55,"y1":0.55,"f":"N","h":1.0},{"p":"pa","r":"Balcón izq.","g":"balc2","t":"silla_ext","x0":2.95,"y0":0.3,"x1":3.4,"y1":0.75,"f":"E"},{"p":"pa","r":"Balcón izq.","g":"balc2","t":"mesita","x0":3.45,"y0":0.33,"x1":3.85,"y1":0.73,"f":"E"},{"p":"pa","r":"Balcón der.","g":"balc3","t":"planta","x0":11.35,"y0":0.15,"x1":11.75,"y1":0.55,"f":"N","h":1.0},{"p":"pa","r":"Balcón der.","g":"balc4","t":"silla_ext","x0":10.25,"y0":0.3,"x1":10.7,"y1":0.75,"f":"W"},{"p":"pa","r":"Balcón der.","g":"balc4","t":"mesita","x0":9.8,"y0":0.33,"x1":10.2,"y1":0.73,"f":"W"}]</script>
 <script type="importmap">
 { "imports": {
   "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
@@ -64,7 +65,7 @@ const H = 2.70;          // altura de muros
 const PUERTA_ALTO = 2.10;
 
 const PB = {
-  nombre: "PLANTA BAJA", nivel: "N.P.T. ±0,00",
+  clave: "pb", nombre: "PLANTA BAJA", nivel: "N.P.T. ±0,00",
   cuartos: [
     { n: "Estar - Comedor", x: 0, y: 0, w: 7.90, l: 4.65, tipo: "social", dx: -1.6, dy: -1.0 },
     { n: "Estar", x: 0, y: 4.65, w: 6.20, l: 1.50, tipo: "social", dx: 1.2 },
@@ -86,21 +87,10 @@ const PB = {
     { x: 9.95, y: 4.65, m: "h", w: 0.70, abre: "+", bis: "inicio" },
   ],
   ventanas: [],
-  muebles: [
-    { t: "comedor6", x: 5.00, y: 1.50, r: 90 },
-    { t: "sillon", x: 1.80, y: 6.05, r: 180 },
-    { t: "sillon", x: 3.00, y: 6.05, r: 180 },
-    { t: "wc", x: 6.30, y: 6.05, r: 270 },
-    { t: "wc", x: 6.30, y: 5.30, r: 270 },
-    { t: "lavabo", x: 9.30, y: 6.05, r: 180 },
-    { t: "wc", x: 11.75, y: 5.63, r: 90 },
-    { t: "wc", x: 11.75, y: 4.88, r: 90 },
-    { t: "cocineta", x: 11.75, y: 0.80, r: 90 },
-  ],
 };
 
 const PA = {
-  nombre: "PLANTA ALTA", nivel: "N.P.T. +3,00",
+  clave: "pa", nombre: "PLANTA ALTA", nivel: "N.P.T. +3,00",
   cuartos: [
     { n: "Balcón", x: 0, y: 0, w: 3.98, l: 1.15, tipo: "balcon", ext: true, dx: 0.9 },
     { n: "Circulación", x: 0, y: 1.15, w: 3.98, l: 2.00, tipo: "social" },
@@ -125,26 +115,8 @@ const PA = {
     { x: 1.99, y: 1.15, m: "h", w: 1.60, alto: 2.10, ante: 0.00 },
     { x: 8.80, y: 1.15, m: "h", w: 1.40, alto: 2.10, ante: 0.00 },
   ],
-  muebles: [
-    { t: "cama_ind", x: 2.00, y: 5.00, r: 90 },
-    { t: "cama_ind", x: 2.00, y: 3.35, r: 90 },
-    { t: "cama", x: 6.00, y: 3.95, r: 90 },
-    { t: "sofa", x: 7.05, y: 3.07, r: 180 },
-    { t: "mesa_centro", x: 5.35, y: 1.20, r: 0 },
-    { t: "cocineta", x: 9.90, y: 1.22, r: 0 },
-    { t: "lavabo", x: 8.75, y: 6.07, r: 180 },
-    { t: "wc", x: 9.90, y: 6.07, r: 180 },
-    { t: "regadera", x: 10.85, y: 5.17, r: 0 },
-  ],
 };
 
-// tamaño de cada bloque del DXF (ancho x, fondo y, alto) y color
-const MUEBLE = {
-  cama: [1.4, 1.9, 0.50, 0xf1ece2], cama_ind: [1.0, 1.9, 0.50, 0xf1ece2],
-  sofa: [2.2, 0.9, 0.80, 0x5f6f75], sillon: [0.8, 0.8, 0.80, 0x5f6f75], mesa_centro: [1.2, 0.6, 0.42, 0x8a5a33],
-  comedor6: [0.9, 1.8, 0.75, 0x8a5a33, 0.45], wc: [0.42, 0.70, 0.42, 0xffffff], lavabo: [0.55, 0.45, 0.85, 0xffffff],
-  regadera: [0.9, 0.9, 0.06, 0xdfe8ea], cocineta: [1.8, 0.6, 0.90, 0xcfd6d9],
-};
 const PISO = { social: 0xd9cbb4, dormitorio: 0xb98b5e, bano: 0xa9c7c9, cocina: 0xe3d9c6, balcon: 0x9aa5a9 };
 
 // ===================================================================== escena
@@ -293,21 +265,166 @@ function construir(plan) {
     etq.add(sp);
   }
   muros(plan, g);
-  for (const mb of plan.muebles) {
-    const [w, d, h, col, ox = 0] = MUEBLE[mb.t];
-    const th = mb.r * Math.PI / 180, lx = ox + w / 2, cx = mb.x + Math.cos(th) * lx - Math.sin(th) * d / 2, cy = mb.y + Math.sin(th) * lx + Math.cos(th) * d / 2;
-    const m = caja(mue, w, h, d, cx, 0.02, -cy, new THREE.MeshStandardMaterial({ color: col, roughness: 0.8 }));
-    m.rotation.y = th;
-    if (mb.t === "comedor6") for (const [sx, sy] of [[0, 0.15], [0, 0.7], [0, 1.25], [1.4, 0.15], [1.4, 0.7], [1.4, 1.25]]) {
-      const qx = sx + 0.2, qy = sy + 0.2, px = mb.x + Math.cos(th) * qx - Math.sin(th) * qy, py = mb.y + Math.sin(th) * qx + Math.cos(th) * qy;
-      const ch = caja(mue, 0.4, 0.45, 0.4, px, 0.02, -py, new THREE.MeshStandardMaterial({ color: 0x6b4426, roughness: 0.8 }));
-      ch.rotation.y = th;
-    }
-  }
+  amueblar(plan.clave, mue);
   // títulos
   const t = etiqueta(plan.nombre, plan.nivel, 3.6);
   t.position.set((x0 + x1) / 2, 0.4, -(y0) + 1.6); etq.add(t);
   return { g, etq, mue, ancho: x1 - x0, cx: (x0 + x1) / 2, cz: -(y0 + y1) / 2 };
+}
+
+// ===================================================================== muebles (estilo escandinavo cálido)
+// Cada pieza se arma en su marco local: ancho en X, fondo en Z, frente hacia +Z, apoyada en el piso.
+// Las medidas en planta vienen de muebles.json (validadas con validar_muebles.py).
+const MUEBLES = JSON.parse(document.getElementById("muebles-datos").textContent);
+const mat = (color, extra = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.75, ...extra });
+const M = {
+  roble: mat(0xc9a27e), robleOsc: mat(0x9c7350), blanco: mat(0xf3efe7, { roughness: 0.6 }), lino: mat(0xdcd3c4, { roughness: 0.95 }),
+  gris: mat(0xa9a398, { roughness: 0.95 }), salvia: mat(0x8fa58a, { roughness: 0.95 }), mostaza: mat(0xd6a24a, { roughness: 0.95 }),
+  terracota: mat(0xc27a55), ladrillo: mat(0xa85a3c, { roughness: 0.95 }), negro: mat(0x2e2b28, { roughness: 0.5 }),
+  acero: mat(0xc4c8ca, { roughness: 0.35, metalness: 0.6 }), loza: mat(0xffffff, { roughness: 0.3 }), hoja: mat(0x5e8c5a, { roughness: 0.9 }),
+  hoja2: mat(0x7fa36b, { roughness: 0.9 }), luz: new THREE.MeshStandardMaterial({ color: 0xfff1d6, emissive: 0xffd9a0, emissiveIntensity: 0.9, roughness: 0.6 }),
+  alfombra: mat(0xe6dccb, { roughness: 1 }), alfombraBorde: mat(0xb9ab95, { roughness: 1 }), vidrio: matVidrio,
+};
+function B(g, w, h, d, x, y0, z, m, sombra = true) {
+  const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); o.position.set(x, y0 + h / 2, z);
+  o.castShadow = sombra; o.receiveShadow = true; g.add(o); return o;
+}
+function CIL(g, r1, r2, h, x, y0, z, m, seg = 20) {
+  const o = new THREE.Mesh(new THREE.CylinderGeometry(r1, r2, h, seg), m); o.position.set(x, y0 + h / 2, z);
+  o.castShadow = true; o.receiveShadow = true; g.add(o); return o;
+}
+function ESF(g, r, x, y, z, m, sy = 1) {
+  const o = new THREE.Mesh(new THREE.SphereGeometry(r, 16, 12), m); o.position.set(x, y, z); o.scale.y = sy;
+  o.castShadow = true; g.add(o); return o;
+}
+function patas(g, W, D, h, ins = 0.05, r = 0.02, m = M.roble) {
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) CIL(g, r, r * 0.8, h, sx * (W / 2 - ins), 0, sz * (D / 2 - ins), m, 10);
+}
+function lampara(g, x, y0, z, alto = 0.45) {
+  CIL(g, 0.06, 0.08, 0.04, x, y0, z, M.roble); CIL(g, 0.012, 0.012, alto - 0.2, x, y0 + 0.04, z, M.negro, 8);
+  CIL(g, 0.09, 0.14, 0.18, x, y0 + alto - 0.18, z, M.luz);
+}
+
+const PIEZA = {
+  sofa(g, W, D) {
+    patas(g, W, D, 0.1, 0.08, 0.02, M.robleOsc);
+    B(g, W, 0.22, D, 0, 0.1, 0, M.gris);
+    B(g, W - 0.3, 0.12, D - 0.22, 0, 0.32, 0.1, M.gris);
+    B(g, W - 0.3, 0.42, 0.2, 0, 0.32, -D / 2 + 0.12, M.gris);
+    for (const s of [-1, 1]) B(g, 0.15, 0.32, D, s * (W / 2 - 0.075), 0.32, 0, M.gris);
+    for (const s of [-1, 1]) B(g, 0.4, 0.36, 0.12, s * (W / 2 - 0.45), 0.44, -D / 2 + 0.3, s < 0 ? M.mostaza : M.salvia).rotation.x = -0.25;
+  },
+  sillon(g, W, D) {
+    patas(g, W, D, 0.12, 0.06, 0.018, M.roble);
+    B(g, W - 0.1, 0.3, D - 0.1, 0, 0.12, 0.03, M.lino);
+    B(g, W - 0.1, 0.42, 0.12, 0, 0.42, -D / 2 + 0.11, M.lino);
+    for (const s of [-1, 1]) B(g, 0.06, 0.2, D - 0.15, s * (W / 2 - 0.05), 0.42, 0, M.roble);
+  },
+  mesa_centro(g, W, D) { B(g, W, 0.04, D, 0, 0.36, 0, M.roble); patas(g, W, D, 0.36, 0.06, 0.02); B(g, W * 0.3, 0.03, D * 0.5, -W * 0.2, 0.4, 0, M.lino); },
+  mesa_comedor(g, W, D) { B(g, W, 0.04, D, 0, 0.71, 0, M.roble); patas(g, W, D, 0.71, 0.08, 0.025); CIL(g, 0.06, 0.05, 0.14, 0, 0.75, 0, M.terracota); ESF(g, 0.1, 0, 0.95, 0, M.hoja2); },
+  silla(g, W, D) {
+    patas(g, W - 0.04, D - 0.04, 0.44, 0.03, 0.015, M.roble);
+    B(g, W - 0.02, 0.04, D - 0.02, 0, 0.44, 0, M.roble);
+    for (const s of [-1, 1]) CIL(g, 0.015, 0.015, 0.42, s * (W / 2 - 0.05), 0.48, -D / 2 + 0.04, M.roble, 8);
+    B(g, W - 0.04, 0.12, 0.03, 0, 0.74, -D / 2 + 0.04, M.roble);
+  },
+  aparador(g, W, D) {
+    patas(g, W, D, 0.15, 0.05, 0.02, M.roble);
+    B(g, W, 0.6, D, 0, 0.15, 0, M.roble);
+    const n = Math.max(2, Math.round(W / 0.45));
+    for (let i = 0; i < n; i++) B(g, W / n - 0.02, 0.56, 0.01, -W / 2 + (i + 0.5) * W / n, 0.17, D / 2, i % 2 ? M.blanco : M.lino, false);
+    B(g, 0.22, 0.05, 0.18, -W * 0.3, 0.75, 0, M.lino); B(g, 0.2, 0.03, 0.16, -W * 0.3, 0.8, 0, M.salvia);
+  },
+  heladera(g, W, D) {
+    B(g, W - 0.02, 1.85, D - 0.04, 0, 0, -0.02, M.blanco);
+    B(g, W - 0.04, 0.01, 0.01, 0, 1.25, D / 2 - 0.03, M.gris, false);
+    B(g, 0.03, 0.5, 0.04, W / 2 - 0.1, 0.65, D / 2 - 0.02, M.acero); B(g, 0.03, 0.3, 0.04, W / 2 - 0.1, 1.35, D / 2 - 0.02, M.acero);
+  },
+  bajo(g, W, D) {
+    B(g, W, 0.1, D - 0.06, 0, 0, -0.03, M.negro, false);
+    B(g, W, 0.76, D - 0.02, 0, 0.1, -0.01, M.blanco);
+    B(g, W + 0.002, 0.04, D, 0, 0.86, 0, M.roble);
+    const n = Math.max(1, Math.round(W / 0.6));
+    for (let i = 0; i < n; i++) B(g, 0.12, 0.015, 0.02, -W / 2 + (i + 0.5) * W / n, 0.78, D / 2, M.robleOsc, false);
+  },
+  bajo_pileta(g, W, D) { PIEZA.bajo(g, W, D); B(g, Math.min(0.55, W - 0.15), 0.015, 0.4, 0, 0.895, -0.02, M.acero, false); B(g, 0.03, 0.25, 0.03, 0, 0.9, -D / 2 + 0.06, M.acero); },
+  bajo_coccion(g, W, D) {
+    PIEZA.bajo(g, W, D); B(g, Math.min(0.58, W - 0.04), 0.012, 0.5, 0, 0.9, 0, M.negro, false);
+    for (const [a, b] of [[-0.14, -0.12], [0.14, -0.12], [-0.14, 0.12], [0.14, 0.12]]) CIL(g, 0.07, 0.07, 0.006, a, 0.912, b, M.gris, 16);
+    B(g, W - 0.1, 0.5, 0.01, 0, 0.22, D / 2, M.negro, false);
+  },
+  alacena(g, W, D) {
+    B(g, W, 0.7, D, 0, 1.45, 0, M.blanco);
+    const n = Math.max(1, Math.round(W / 0.5));
+    for (let i = 0; i < n; i++) B(g, 0.1, 0.015, 0.02, -W / 2 + (i + 0.5) * W / n, 1.5, D / 2, M.robleOsc, false);
+  },
+  campana(g, W, D) { B(g, W, 0.12, D, 0, 1.5, 0, M.acero); B(g, 0.3, 1.08, 0.25, 0, 1.62, -D / 2 + 0.125, M.acero); },
+  churrasquera(g, W, D) {
+    B(g, W, 0.9, D, 0, 0, 0, M.ladrillo);
+    B(g, W - 0.16, 0.5, 0.02, 0, 0.25, D / 2, M.negro, false);
+    for (let i = 0; i < 7; i++) B(g, W - 0.2, 0.01, 0.01, 0, 0.62 + i * 0.02, D / 2 + 0.005, M.acero, false);
+    B(g, W + 0.002, 0.04, D, 0, 0.9, 0, M.roble);
+    B(g, W * 0.8, 0.55, D * 0.75, 0, 1.55, -D * 0.12, M.ladrillo);
+    B(g, W * 0.45, 0.6, D * 0.45, 0, 2.1, -D * 0.2, M.ladrillo);
+  },
+  cama(g, W, D) {
+    const doble = W > 1.2;
+    patas(g, W, D, 0.12, 0.06, 0.03, M.roble);
+    B(g, W, 0.18, D, 0, 0.12, 0, M.roble);
+    B(g, W - 0.06, 0.2, D - 0.08, 0, 0.3, 0.02, M.blanco);
+    B(g, W - 0.02, 0.06, D * 0.62, 0, 0.47, D * 0.19, doble ? M.salvia : M.lino);
+    B(g, W + 0.002, 0.05, 0.35, 0, 0.5, D / 2 - 0.25, M.mostaza);
+    const np = doble ? 2 : 1;
+    for (let i = 0; i < np; i++) B(g, doble ? W / 2 - 0.12 : W - 0.25, 0.12, 0.32, np === 1 ? 0 : (i ? 1 : -1) * W / 4, 0.5, -D / 2 + 0.28, M.lino);
+    B(g, W, 0.95, 0.06, 0, 0.05, -D / 2 + 0.03, M.roble);
+  },
+  mesa_luz(g, W, D) { patas(g, W, D, 0.15, 0.04, 0.015); B(g, W, 0.35, D, 0, 0.15, 0, M.roble); B(g, W - 0.06, 0.14, 0.01, 0, 0.33, D / 2, M.blanco, false); },
+  ropero(g, W, D) {
+    B(g, W, 0.08, D - 0.04, 0, 0, -0.02, M.robleOsc, false);
+    B(g, W, 2.02, D, 0, 0.08, 0, M.blanco);
+    const n = Math.max(2, Math.round(W / 0.5));
+    for (let i = 1; i < n; i++) B(g, 0.008, 1.98, 0.01, -W / 2 + i * W / n, 0.1, D / 2, M.gris, false);
+    for (let i = 0; i < n; i++) B(g, 0.025, 0.3, 0.03, -W / 2 + (i + 0.5) * W / n + (i % 2 ? -1 : 1) * (W / n / 2 - 0.06), 0.95, D / 2 + 0.01, M.roble, false);
+  },
+  planta(g, W, D, p) {
+    const h = p.h || 1.2, r = Math.min(W, D) / 2;
+    CIL(g, r * 0.85, r * 0.65, Math.min(0.4, h * 0.3), 0, 0, 0, M.terracota);
+    const y = Math.min(0.4, h * 0.3);
+    CIL(g, 0.015, 0.015, h * 0.5, 0, y, 0, M.robleOsc, 6);
+    ESF(g, r * 1.2, 0, y + h * 0.45, 0, M.hoja, 1.2); ESF(g, r * 0.9, r * 0.4, y + h * 0.62, r * 0.2, M.hoja2, 1.3); ESF(g, r * 0.8, -r * 0.35, y + h * 0.7, -r * 0.2, M.hoja, 1.2);
+  },
+  lampara_pie(g, W, D) {
+    CIL(g, 0.14, 0.15, 0.03, 0, 0, 0, M.negro); CIL(g, 0.012, 0.012, 1.3, 0, 0.03, 0, M.negro, 8);
+    CIL(g, 0.12, 0.2, 0.25, 0, 1.3, 0, M.luz);
+  },
+  lampara_mesa(g, W, D, p) { lampara(g, 0, 0, 0, 0.42); },
+  colgante(g, W, D) { CIL(g, 0.006, 0.006, 1.0, 0, 1.7, 0, M.negro, 6); CIL(g, 0.06, 0.22, 0.22, 0, 1.48, 0, M.luz); },
+  alfombra(g, W, D) { B(g, W, 0.012, D, 0, 0, 0, M.alfombraBorde, false); B(g, W - 0.2, 0.014, D - 0.2, 0, 0, 0, M.alfombra, false); },
+  inodoro(g, W, D) {
+    B(g, W - 0.04, 0.38, 0.18, 0, 0.4, -D / 2 + 0.09, M.loza);
+    CIL(g, 0.17, 0.14, 0.4, 0, 0, 0.06, M.loza); CIL(g, 0.19, 0.19, 0.03, 0, 0.4, 0.06, M.loza);
+  },
+  lavabo(g, W, D) { B(g, W, 0.6, D, 0, 0.2, 0, M.roble); B(g, W - 0.05, 0.08, D - 0.08, 0, 0.8, 0, M.loza); B(g, W * 0.8, 0.6, 0.02, 0, 1.1, -D / 2 + 0.01, mat(0xdde8ec, { roughness: 0.1, metalness: 0.3 })); },
+  ducha(g, W, D) {
+    B(g, W, 0.05, D, 0, 0, 0, M.loza);
+    const vid = B(g, 0.01, 1.95, D * 0.6, -W / 2 + 0.005, 0.05, D / 2 - D * 0.3, M.vidrio, false);
+    B(g, W * 0.6, 1.95, 0.01, -W / 2 + W * 0.3, 0.05, D / 2 - 0.005, M.vidrio, false);
+    CIL(g, 0.012, 0.012, 1.95, W / 2 - 0.15, 0.05, -D / 2 + 0.05, M.acero, 8); CIL(g, 0.1, 0.1, 0.02, W / 2 - 0.3, 2.0, -D / 2 + 0.2, M.acero);
+  },
+  silla_ext(g, W, D) { patas(g, W, D, 0.42, 0.04, 0.015, M.negro); B(g, W, 0.04, D, 0, 0.42, 0, M.roble); B(g, W, 0.35, 0.03, 0, 0.46, -D / 2 + 0.02, M.roble); },
+  mesita(g, W, D) { CIL(g, 0.03, 0.03, 0.56, 0, 0, 0, M.negro, 8); CIL(g, W / 2, W / 2, 0.03, 0, 0.56, 0, M.roble, 24); CIL(g, 0.05, 0.04, 0.1, 0, 0.59, 0, M.terracota); },
+};
+
+function amueblar(clave, grupo) {
+  for (const p of MUEBLES.filter((m) => m.p === clave)) {
+    const vertical = p.f === "E" || p.f === "W";
+    const W = vertical ? p.y1 - p.y0 : p.x1 - p.x0, D = vertical ? p.x1 - p.x0 : p.y1 - p.y0;
+    const g = new THREE.Group();
+    PIEZA[p.t](g, W, D, p);
+    g.position.set((p.x0 + p.x1) / 2, 0.02 + (p.z || 0), -(p.y0 + p.y1) / 2);
+    g.rotation.y = { S: 0, N: Math.PI, E: Math.PI / 2, W: -Math.PI / 2 }[p.f];
+    grupo.add(g);
+  }
 }
 
 const pb = construir(PB), pa = construir(PA);
