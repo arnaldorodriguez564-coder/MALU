@@ -8,7 +8,7 @@ Coordenadas: las mismas del plano (x a lo ancho, y hacia el fondo, z arriba). El
 
 Uso:  python conjunto.py     -> v2/casa.blend y v2/lamparas.json
 """
-import os, sys, json, math, random
+import os, re, sys, json, math, random
 import bpy, bmesh
 from mathutils import Vector, Matrix
 
@@ -275,7 +275,7 @@ def suelos():
     borde_r = [(7.3, -14.9, 11.5, -7.3), (7.3, -7.3, 9.95, -6.0)]
     placa(col, [(7.0, -15.5, X1, -6.0)], borde_r + [(9.95, -7.3, X1, -6.0)], SUELO, -0.165, M["vereda"], "EXT_solarium")
     placa(col, borde_r, agua_r, SUELO, -0.135, M["borde"], "EXT_borde")
-    pozo(col, agua_r, -1.45, -0.135, M["mosaico"], "EXT_vaso")
+    pozo(col, agua_r, -1.45, SUELO, M["mosaico"], "EXT_vaso")  # hasta el pie del borde: más arriba compartía plano con él
     placa(col, agua_r, [], -0.19, -0.19, M["agua"], "EXT_AGUA", lados=False)
     placa(col, [(7.75, -6.0, X1, -0.06), (9.95, -7.3, X1, -6.0)], [], SUELO, -0.11, M["deck"], "EXT_deck")
     LAMP.append(dict(p="ext", x=9.4, y=-9.5, z=-0.9, tipo="pileta", area=0))
@@ -496,8 +496,60 @@ def silla_alambre(col, x, y, ang):
     return P
 
 
+ESTRUCTURA = re.compile(r"^(PB|PA)_(muros|fachada|portico|losa|losa_entrepiso|piso_.*|aberturas|zocalos|cielorraso|pasamanos)$|^(EXT|MUR)_(?!.*(reposeras|mesa|silla|AGUA|VIDRIO))")
+
+
+def limpiar_coplanares(tol=0.003, empuje=0.006):
+    """Caras de la estructura que comparten plano y sentido (parpadeo en el visor): la menor se borra si
+    la mayor la cubre entera; si solo se solapan en parte, se retira unos milímetros hacia atrás."""
+    obs = [o for o in bpy.data.objects if o.type == "MESH" and ESTRUCTURA.match(o.name)]
+    caras = []
+    for o in obs:
+        M = o.matrix_world
+        for p in o.data.polygons:
+            n = (M.to_3x3() @ p.normal).normalized()
+            ax = max(range(3), key=lambda i: abs(n[i]))
+            if abs(n[ax]) < 0.999 or p.area < 1e-5: continue
+            vs = [M @ o.data.vertices[i].co for i in p.vertices]
+            u, w = [i for i in range(3) if i != ax]
+            bb = (min(v[u] for v in vs), max(v[u] for v in vs), min(v[w] for v in vs), max(v[w] for v in vs))
+            caras.append((ax, n[ax] > 0, sum(v[ax] for v in vs) / len(vs), bb, (bb[1] - bb[0]) * (bb[3] - bb[2]), len(vs) == 4, o.name, p.index))
+    cubo = {}
+    for c in caras: cubo.setdefault((c[0], c[1], round(c[2] / tol)), []).append(c)
+    borrar, empujar = {}, {}
+    hecho = set()
+    for (ax, sg, k), L in cubo.items():
+        L2 = L + cubo.get((ax, sg, k + 1), [])
+        for i, a in enumerate(L):
+            for b in L2[i + 1:]:
+                if abs(a[2] - b[2]) > tol or a[6:] == b[6:]: continue
+                ou = min(a[3][1], b[3][1]) - max(a[3][0], b[3][0]); ow = min(a[3][3], b[3][3]) - max(a[3][2], b[3][2])
+                if ou < 0.002 or ow < 0.002: continue
+                chica, grande = (a, b) if a[4] <= b[4] else (b, a)
+                if chica[6:] in hecho or grande[6:] in hecho: continue
+                e = 0.001
+                cubre = grande[5] and grande[3][0] - e <= chica[3][0] and chica[3][1] <= grande[3][1] + e and grande[3][2] - e <= chica[3][2] and chica[3][3] <= grande[3][3] + e
+                (borrar if cubre else empujar).setdefault(chica[6], []).append((chica[7], ax, 1 if sg else -1))
+                hecho.add(chica[6:])
+    nb = ne = 0
+    for nombre in set(borrar) | set(empujar):
+        o = bpy.data.objects[nombre]; bm = bmesh.new(); bm.from_mesh(o.data); bm.faces.ensure_lookup_table()
+        Mi = o.matrix_world.inverted().to_3x3()
+        movidos = set()
+        for idx, ax, sg in empujar.get(nombre, []):
+            d = Vector((0, 0, 0)); d[ax] = -sg * empuje; d = Mi @ d
+            for v in bm.faces[idx].verts:
+                if v.index not in movidos: v.co += d; movidos.add(v.index)
+            ne += 1
+        fs = [bm.faces[idx] for idx, _, _ in borrar.get(nombre, [])]
+        bmesh.ops.delete(bm, geom=fs, context="FACES_ONLY"); nb += len(fs)
+        bm.to_mesh(o.data); bm.free(); o.data.update()
+    print("coplanares:", nb, "caras borradas,", ne, "retiradas")
+
+
 if __name__ == "__main__":
     casa(); muralla(); frente(); suelos(); deck(); vecinos(); vegetacion()
+    for _ in range(3): limpiar_coplanares()  # una cara resuelta puede tapar a otra: varias pasadas
     f = os.path.join(V2, "lamparas.json"); L = json.load(open(f)); L += LAMP; json.dump(L, open(f, "w"), indent=1)
     from luces import luz_dia, ajustes_render
     luz_dia(); ajustes_render()

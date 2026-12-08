@@ -10,7 +10,7 @@ const ESC = JSON.parse(dato("escalas-datos"));
 const P = (x, y, z) => new THREE.Vector3(x, z, -y);          // coordenadas del plano -> three
 
 // ===================================================================== renderer y escena
-const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true, logarithmicDepthBuffer: true /* sin parpadeo entre caras cercanas, aun de lejos */ });
 renderer.setPixelRatio(1);
 renderer.setSize(window.innerWidth, window.innerHeight);
 renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -20,7 +20,7 @@ const ANISO = Math.min(8, renderer.capabilities.getMaxAnisotropy());
 const scene = new THREE.Scene();
 const NIEBLA = [new THREE.Color(0xc9d6e2), new THREE.Color(0x0b1020)];
 scene.fog = new THREE.Fog(NIEBLA[0].clone(), 90, 420);
-const camera = new THREE.PerspectiveCamera(50, window.innerWidth / window.innerHeight, 0.04, 900);
+const camera = new THREE.PerspectiveCamera(50, window.innerWidth / window.innerHeight, 0.08, 800);
 
 // ---- cielo con nubes (foto equirectangular), girado para que su sol coincida con el sol del horneado
 const SOL = new THREE.Vector3(-0.30, 0.70, 0.65).normalize();  // hacia el sol, en coordenadas three
