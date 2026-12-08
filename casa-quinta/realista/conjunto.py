@@ -496,7 +496,7 @@ def silla_alambre(col, x, y, ang):
     return P
 
 
-ESTRUCTURA = re.compile(r"^(PB|PA)_(muros|fachada|portico|losa|losa_entrepiso|piso_.*|aberturas|zocalos|cielorraso|pasamanos)$|^(EXT|MUR)_(?!.*(reposeras|mesa|silla|AGUA|VIDRIO))")
+ESTRUCTURA = re.compile(r"^(PB|PA)_(muros|fachada|portico|losa|piso_.*|aberturas|zocalos|pasamanos)$|^(EXT|MUR)_(?!.*(reposeras|mesa|silla|AGUA|VIDRIO))")
 
 
 def limpiar_coplanares(tol=0.003, empuje=0.006):
@@ -547,9 +547,44 @@ def limpiar_coplanares(tol=0.003, empuje=0.006):
     print("coplanares:", nb, "caras borradas,", ne, "retiradas")
 
 
+def soldar_t(tol=0.0005):
+    """Uniones en T: un vértice apoyado a mitad de una arista ajena deja una rendija de un píxel entre
+    triángulos (rayitas en el video). Se parte la arista en ese vértice para que las caras queden cosidas."""
+    total = 0
+    for o in [o for o in bpy.data.objects if o.type == "MESH" and ESTRUCTURA.match(o.name)]:
+        bm = bmesh.new(); bm.from_mesh(o.data)
+        bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=tol)
+        q = lambda x: round(x / tol)
+        linea = {}
+        for v in bm.verts:
+            for ax in range(3):
+                u, w = [i for i in range(3) if i != ax]
+                linea.setdefault((ax, q(v.co[u]), q(v.co[w])), []).append(v)
+        cambio = True
+        while cambio:
+            cambio = False
+            for e in list(bm.edges):
+                if not e.is_valid: continue
+                a, b = e.verts; d = b.co - a.co
+                ax = max(range(3), key=lambda i: abs(d[i]))
+                if d.length < 2 * tol or abs(d[ax]) < d.length - tol: continue
+                u, w = [i for i in range(3) if i != ax]
+                lo, hi = sorted((a.co[ax], b.co[ax]))
+                medio = [v for v in linea.get((ax, q(a.co[u]), q(a.co[w])), []) if v.is_valid and lo + tol < v.co[ax] < hi - tol and v not in e.verts]
+                if not medio: continue
+                v = min(medio, key=lambda v: abs(v.co[ax] - a.co[ax]))
+                fr = (v.co[ax] - a.co[ax]) / d[ax]
+                ne, nv = bmesh.utils.edge_split(e, a, fr)
+                bmesh.ops.pointmerge(bm, verts=[nv, v], merge_co=v.co.copy())
+                total += 1; cambio = True
+        bm.to_mesh(o.data); bm.free(); o.data.update()
+    print("uniones en T cosidas:", total)
+
+
 if __name__ == "__main__":
     casa(); muralla(); frente(); suelos(); deck(); vecinos(); vegetacion()
     for _ in range(3): limpiar_coplanares()  # una cara resuelta puede tapar a otra: varias pasadas
+    soldar_t()
     f = os.path.join(V2, "lamparas.json"); L = json.load(open(f)); L += LAMP; json.dump(L, open(f, "w"), indent=1)
     from luces import luz_dia, ajustes_render
     luz_dia(); ajustes_render()
