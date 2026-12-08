@@ -42,21 +42,26 @@ const hemi = new THREE.HemisphereLight(0xbfd4ea, 0x5a6b3c, 1); scene.add(hemi);
 const MEZCLA = { value: 0 };
 const TROZO = THREE.ShaderChunk.lights_fragment_maps
   .replace("vec4 lightMapTexel = texture2D( lightMap, vLightMapUv );",
-    "vec4 lightMapTexel = mix( texture2D( lightMap, vLightMapUv ) * lmEscA, texture2D( lightMapB, vLightMapUv ) * lmEscB, lmMezcla );")
+    "vec4 lightMapTexel = mix( texture2D( lightMap, vLightMapUv ) * lmEscA, texture2D( lightMapB, vLightMapUv ) * lmEscB, lmMezcla );\n\tlightMapTexel.rgb = mix( vec3( dot( lightMapTexel.rgb, vec3( 0.3333 ) ) ), lightMapTexel.rgb, lmSat );")
   .replace("iblIrradiance += getIBLIrradiance( geometryNormal );", "");
 const MATS = [], encendibles = [];
 const MATE = /^(cesped|pared|cielo|lino|tela_|algodon|yute|lana_|ladrillo|concreto|pantalla|piso_balcon|revoque|fachada|grafito|piedra|deck|canto|laja|vereda|borde|empedrado|lona)/;
 function horneado(mat, lm) {
   const m = mat.clone();
   m.lightMap = lm.dia; m.lightMapIntensity = 1;
-  const u = { lightMapB: { value: lm.noche }, lmEscA: { value: Math.PI * lm.escDia }, lmEscB: { value: Math.PI * lm.escNoche }, lmMezcla: MEZCLA };
+  // el rebote del pasto tiñe de verde los cielorrasos: en ellos la luz se lleva casi a gris
+  const sat = /^cielo|^sofito/.test(m.name) ? 0.3 : /^(pared|blanco)/.test(m.name) ? 0.75 : 1.0;
+  const u = { lightMapB: { value: lm.noche }, lmEscA: { value: Math.PI * lm.escDia }, lmEscB: { value: Math.PI * lm.escNoche }, lmMezcla: MEZCLA, lmSat: { value: sat } };
   m.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, u);
     sh.fragmentShader = sh.fragmentShader
-      .replace("void main() {", "uniform sampler2D lightMapB;\nuniform float lmEscA, lmEscB, lmMezcla;\nvoid main() {")
+      .replace("void main() {", "uniform sampler2D lightMapB;\nuniform float lmEscA, lmEscB, lmMezcla, lmSat;\nvoid main() {")
+      .replace("#include <lights_fragment_begin>", "#include <lights_fragment_begin>\n\t// la luz ya está horneada: las luces en vivo (solo para la vegetación) no la tocan\n\tirradiance = vec3( 0.0 ); reflectedLight.directDiffuse = vec3( 0.0 ); reflectedLight.directSpecular = vec3( 0.0 );")
       .replace("#include <lights_fragment_maps>", TROZO);
   };
-  m.customProgramCacheKey = () => "horneado";
+  // cada combinación de uniformes necesita su programa: con un programa compartido onBeforeCompile no corre y los uniformes quedan viejos
+  const clave = "horneado-" + lm.escDia + "-" + lm.escNoche + "-" + sat;
+  m.customProgramCacheKey = () => clave;
   m.userData.env = m.metalness > 0.5 ? 1.0 : MATE.test(m.name) || (m.roughness >= 0.8 && !m.roughnessMap) ? 0 : 0.3;
   for (const k of ["map", "normalMap", "roughnessMap", "metalnessMap"]) if (m[k]) m[k].anisotropy = ANISO;
   MATS.push(m);
@@ -135,8 +140,14 @@ async function cargar() {
   const ces = MATS.find((m) => m.name === "cesped2");
   if (ces) {
     const t = ces.map.clone(); t.repeat.set(1600 / 2, 1600 / 2); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.needsUpdate = true;
-    fondo = new THREE.Mesh(new THREE.PlaneGeometry(1600, 1600), new THREE.MeshBasicMaterial({ map: t, polygonOffset: true, polygonOffsetFactor: 4, polygonOffsetUnits: 4 }));
-    fondo.rotation.x = -Math.PI / 2; fondo.position.y = -0.226; fondo.renderOrder = -1;
+    // anillo alrededor del suelo horneado (x -45..60, y -48.85..50 del plano): no tapa la piscina ni la calle
+    const sh = new THREE.Shape([new THREE.Vector2(-800, -800), new THREE.Vector2(800, -800), new THREE.Vector2(800, 800), new THREE.Vector2(-800, 800)]);
+    sh.holes.push(new THREE.Path([new THREE.Vector2(-44.5, -49.0 + 0.5), new THREE.Vector2(59.5, -49.0 + 0.5), new THREE.Vector2(59.5, 49.5), new THREE.Vector2(-44.5, 49.5)]));
+    const geo = new THREE.ShapeGeometry(sh);
+    const uv = geo.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, geo.attributes.position.getX(i) / 2, geo.attributes.position.getY(i) / 2);
+    t.repeat.set(1, 1);
+    fondo = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ map: t }));
+    fondo.rotation.x = -Math.PI / 2; fondo.position.y = -0.222;
     const c = (v) => new THREE.Color().setRGB(...v);
     fondo.userData.luz = [c(ESC.VEC_dia_medio), c(ESC.VEC_noche_medio)];
     scene.add(fondo);
@@ -176,19 +187,19 @@ const TOMAS = [
   { t: 9, letreros: [[0.0, "Piscina y solárium"], [0.62, "Muro de la piscina"]],
     pos: [[5.3, -16.6, 1.75], [6.25, -14, 1.7], [6.65, -11, 1.6], [6.8, -8.6, 1.6]],
     mira: [[8.6, -9, 1.2], [10.4, -10.6, 0.3], [11.9, -10.2, 1.1], [11.9, -8.4, 1.3]] },
-  { t: 10, letreros: [[0.0, "Deck y solárium"], [0.6, "Quincho y churrasquera"]],
-    pos: [[6.8, -8.6, 1.6], [8.6, -7.6, 1.65], [10.4, -5.0, 1.65], [10.45, -1.9, 1.62], [10.1, 0.55, 1.6]],
-    mira: [[11.9, -8.4, 1.3], [11.0, -4.0, 0.6], [10.4, 0.5, 1.0], [11.3, 1.4, 1.1], [11.0, 2.4, 1.1]], suaveFin: 0 },
-  { t: 10, suave: [0, 1], letreros: [[0.0, "Galería y estar-comedor"]],
-    pos: [[10.1, 0.55, 1.6], [8.7, 0.85, 1.6], [6.4, 0.8, 1.6], [4.2, 0.95, 1.6]],
-    mira: [[11.0, 2.4, 1.1], [7.0, 2.3, 1.0], [3.0, 2.6, 0.9], [0.8, 3.0, 0.9]] },
+  { t: 10, letreros: [[0.0, "Deck y solárium"], [0.55, "Quincho y churrasquera"]],
+    pos: [[6.8, -8.6, 1.6], [8.3, -6.6, 1.7], [8.6, -4.6, 1.7]],
+    mira: [[11.9, -8.4, 1.3], [10.6, 0.5, 1.3], [10.8, 1.6, 1.2]] },
+  { t: 11, suave: [0, 1], letreros: [[0.0, "Galería y estar-comedor"]],
+    pos: [[8.6, -4.6, 1.7], [7.5, -2.4, 1.68], [6.95, -0.2, 1.65], [6.2, 0.9, 1.6], [4.4, 1.0, 1.6]],
+    mira: [[10.8, 1.6, 1.2], [9.5, 2.0, 1.2], [6.0, 3.0, 1.1], [2.5, 3.0, 0.9], [0.8, 3.0, 0.9]] },
   { t: 8, corte: true, suave: [1, 0], letreros: [[0.0, "Planta alta · sala"]],
     pos: [[5.95, 2.8, 4.55], [5.75, 1.9, 4.55], [5.57, 0.6, 4.45]],
     mira: [[5.9, -1.0, 4.35], [6.4, -6, 3.3], [8.3, -10, 1.2]] },
   { t: 12, letreros: [[0.35, "Fachada posterior"]],
     pos: [[5.57, 0.6, 4.45], [5.6, -3.0, 4.9], [7.6, -8.6, 5.6], [10.4, -13.2, 6.3], [8.0, -19, 7.0], [5.9, -22.5, 7.8]],
     mira: [[8.3, -10, 1.2], [9.0, -12.5, 0.6], [10.0, -8.5, 0.9], [7.2, -1, 2.6], [6.1, 1, 3.0], [5.9, 1.2, 3.1]] },
-  { t: 10, suave: [0, 1], letreros: [[0.0, "Vista general"]], noche: [0.25, 0.75],
+  { t: 10, suave: [0, 1], letreros: [[0.0, "Vista general"]],
     pos: [[5.9, -22.5, 7.8], [3.0, -30, 12.5], [-5.0, -33, 16.5]],
     mira: [[5.9, 1.2, 3.1], [6.0, -5, 1.6], [6.0, -11, 0.0]] },
 ];
@@ -246,7 +257,7 @@ const TIT1 = `<div class="a">Construcciones II · Proyecto final</div><div class
 const TIT2 = `<div class="a">Residencia tipo quinta</div><div class="b">Muchas gracias</div><div class="c">Lote de 12 × 42 m · casa de dos plantas · piscina y quincho</div>`;
 
 cargar().then(() => {
-  window.__v = { cuadro, DURACION, camera, scene, renderer, aplicarLuz, P, TOMAS };
+  window.__v = { THREE, cuadro, DURACION, camera, scene, renderer, aplicarLuz, P, TOMAS };
   window.__listo = true;
   if (!new URLSearchParams(location.search).has("grabar")) {
     const t0 = performance.now();

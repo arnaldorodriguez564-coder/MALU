@@ -13,9 +13,11 @@ b64 = lambda p: base64.b64encode(open(p, "rb").read()).decode()
 datos = [f'<script type="text/plain" id="glb">{b64(glb)}</script>',
          f'<script type="text/plain" id="cielo">{b64(os.path.join(REAL, "assets", "cielo", "nubes_4k.jpg"))}</script>']
 for g in ("PB", "PA", "EXT", "MUR", "VEC"):
-    for m in ("dia", "noche"):
-        datos.append(f'<script type="text/plain" id="lm-{g}_{m}">{b64(os.path.join(V2, "lm", f"{g}_{m}.jpg"))}</script>')
+    for m in ("dia", "noche"):      # solo hay luz de día: el mapa de noche es el mismo
+        datos.append(f'<script type="text/plain" id="lm-{g}_{m}">{b64(os.path.join(V2, "lm", f"{g}_dia.jpg"))}</script>')
 esc = json.load(open(os.path.join(V2, "lm", "escalas.json")))
+for g in ("PB", "PA", "EXT", "MUR", "VEC"):
+    esc[f"{g}_noche"] = esc[f"{g}_dia"]; esc[f"{g}_noche_medio"] = esc[f"{g}_dia_medio"]
 aj = os.path.join(AQUI, "ajustes.json")
 if os.path.exists(aj): esc.update(json.load(open(aj)))
 html = open(os.path.join(AQUI, "plantilla.html"), encoding="utf-8").read()
