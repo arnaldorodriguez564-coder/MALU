@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Residencia tipo quinta · Modelo 3D</title>
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #e9eef0; font-family: Calibri, "Segoe UI", Arial, sans-serif; color: #1f2326; }
+  #app { position: fixed; inset: 0; }
+  #panel { position: fixed; top: 16px; left: 16px; background: rgba(255,255,255,.94); border-radius: 12px; padding: 14px 16px; box-shadow: 0 4px 18px rgba(0,0,0,.12); max-width: 300px; }
+  #panel h1 { font-family: Cambria, Georgia, serif; font-size: 19px; margin: 0 0 4px; }
+  #panel p { font-size: 13px; margin: 0 0 10px; color: #4a5a61; line-height: 1.35; }
+  .row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+  button { font: inherit; font-size: 13px; border: 1px solid #c9d3d6; background: #fff; border-radius: 8px; padding: 6px 10px; cursor: pointer; color: #1f2326; }
+  button.on { background: #c2562d; border-color: #c2562d; color: #fff; }
+  button:focus-visible { outline: 2px solid #2f6f73; outline-offset: 2px; }
+  #legend { font-size: 12px; color: #4a5a61; line-height: 1.5; }
+  .sw { display: inline-block; width: 11px; height: 11px; border-radius: 3px; vertical-align: -1px; margin-right: 4px; }
+  #err { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; text-align: center; padding: 24px; font-size: 16px; }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="panel">
+  <h1>Residencia tipo quinta</h1>
+  <p>Modelo a escala de las láminas A-01 y A-02. Muros de 2,70 m, sin techo. Arrastra para girar, rueda para acercar, clic derecho para desplazar.</p>
+  <div class="row" role="group" aria-label="Plantas visibles">
+    <button id="b-ambas" class="on">Ambas plantas</button>
+    <button id="b-pb">Planta baja</button>
+    <button id="b-pa">Planta alta</button>
+  </div>
+  <div class="row">
+    <button id="b-etq" class="on" aria-pressed="true">Etiquetas</button>
+    <button id="b-mue" class="on" aria-pressed="true">Muebles</button>
+    <button id="b-vista">Vista inicial</button>
+  </div>
+  <div id="legend">
+    <span class="sw" style="background:#d9cbb4"></span>Social
+    <span class="sw" style="background:#b98b5e;margin-left:8px"></span>Dormitorios
+    <span class="sw" style="background:#a9c7c9;margin-left:8px"></span>Baños<br>
+    <span class="sw" style="background:#e3d9c6"></span>Cocina / quincho
+    <span class="sw" style="background:#9aa5a9;margin-left:8px"></span>Balcón<br>
+    <span class="sw" style="background:#9fd3e0"></span>Vidrio
+    <span class="sw" style="background:#8a5a33;margin-left:8px"></span>Puerta
+  </div>
+</div>
+<div id="err">No se pudo cargar Three.js desde el CDN. Revisa la conexión a internet y recarga la página.</div>
+
+<script type="importmap">
+{ "imports": {
+  "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+  "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+} }
+</script>
+<script type="module">
+import * as THREE from "three";
+import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+
+// ===================================================================== datos del plano
+// Coordenadas en metros, a ejes de muro, origen en la esquina inferior izquierda (frente abajo).
+// Copiadas de planta_baja.json y planta_alta.json (mismos datos que los DXF A-01 y A-02).
+const T = 0.15;          // espesor de muro (exterior e interior)
+const H = 2.70;          // altura de muros
+const PUERTA_ALTO = 2.10;
+
+const PB = {
+  nombre: "PLANTA BAJA", nivel: "N.P.T. ±0,00",
+  cuartos: [
+    { n: "Estar - Comedor", x: 0, y: 0, w: 7.90, l: 4.65, tipo: "social", dx: -1.6, dy: -1.0 },
+    { n: "Estar", x: 0, y: 4.65, w: 6.20, l: 1.50, tipo: "social", dx: 1.2 },
+    { n: "Quincho", x: 7.90, y: 0, w: 3.95, l: 2.70, tipo: "cocina", dx: -0.6 },
+    { n: "Escalera", x: 7.90, y: 2.70, w: 3.95, l: 1.95, tipo: "social", dx: 0.6 },
+    { n: "Baño 1", x: 6.20, y: 4.65, w: 2.30, l: 1.50, tipo: "bano", dx: 0.35 },
+    { n: "Lav.", x: 8.50, y: 4.65, w: 1.05, l: 1.50, tipo: "bano", dy: -0.35 },
+    { n: "Baño 2", x: 9.55, y: 4.65, w: 2.30, l: 1.50, tipo: "bano", dx: -0.35 },
+  ],
+  puertas: [
+    { x: 1.975, y: 0, m: "h", w: 3.60, vano: true },
+    { x: 5.925, y: 0, m: "h", w: 3.60, vano: true },
+    { x: 9.875, y: 0, m: "h", w: 3.60, vano: true },
+    { x: 3.10, y: 4.65, m: "h", w: 6.00, vano: true },
+    { x: 7.90, y: 1.35, m: "v", w: 2.40, vano: true },
+    { x: 7.90, y: 3.675, m: "v", w: 1.60, vano: true },
+    { x: 9.025, y: 4.65, m: "h", w: 0.90, vano: true },
+    { x: 7.40, y: 4.65, m: "h", w: 0.70, abre: "+", bis: "fin" },
+    { x: 9.95, y: 4.65, m: "h", w: 0.70, abre: "+", bis: "inicio" },
+  ],
+  ventanas: [],
+  muebles: [
+    { t: "comedor6", x: 5.00, y: 1.50, r: 90 },
+    { t: "sillon", x: 1.80, y: 6.05, r: 180 },
+    { t: "sillon", x: 3.00, y: 6.05, r: 180 },
+    { t: "wc", x: 6.30, y: 6.05, r: 270 },
+    { t: "wc", x: 6.30, y: 5.30, r: 270 },
+    { t: "lavabo", x: 9.30, y: 6.05, r: 180 },
+    { t: "wc", x: 11.75, y: 5.63, r: 90 },
+    { t: "wc", x: 11.75, y: 4.88, r: 90 },
+    { t: "cocineta", x: 11.75, y: 0.80, r: 90 },
+  ],
+};
+
+const PA = {
+  nombre: "PLANTA ALTA", nivel: "N.P.T. +3,00",
+  cuartos: [
+    { n: "Balcón", x: 0, y: 0, w: 3.98, l: 1.15, tipo: "balcon", ext: true, dx: 0.9 },
+    { n: "Circulación", x: 0, y: 1.15, w: 3.98, l: 2.00, tipo: "social" },
+    { n: "Sala", x: 3.98, y: 0, w: 3.93, l: 3.15, tipo: "social", dy: -0.5 },
+    { n: "Balcón", x: 7.91, y: 0, w: 3.94, l: 1.15, tipo: "balcon", ext: true, dx: 0.9 },
+    { n: "Mini cocina", x: 7.91, y: 1.15, w: 3.94, l: 1.55, tipo: "cocina", dx: -0.4, dy: 0.1 },
+    { n: "Acceso P.A.", x: 7.91, y: 2.70, w: 3.94, l: 1.95, tipo: "social", dx: 0.6 },
+    { n: "Dormitorio", x: 0, y: 3.15, w: 3.98, l: 3.00, tipo: "dormitorio", dx: 0.9 },
+    { n: "Suite", x: 3.98, y: 3.15, w: 3.93, l: 3.00, tipo: "dormitorio", dx: 0.9 },
+    { n: "Baño", x: 7.91, y: 4.65, w: 3.94, l: 1.50, tipo: "bano", dx: -0.1, dy: -0.2 },
+  ],
+  puertas: [
+    { x: 3.98, y: 2.15, m: "v", w: 1.80, vano: true },
+    { x: 7.91, y: 1.925, m: "v", w: 1.20, vano: true },
+    { x: 8.60, y: 2.70, m: "h", w: 1.20, vano: true },
+    { x: 3.40, y: 3.15, m: "h", w: 0.80, abre: "+", bis: "fin" },
+    { x: 7.91, y: 3.60, m: "v", w: 0.80, abre: "-", bis: "inicio" },
+    { x: 8.50, y: 4.65, m: "h", w: 0.70, abre: "+", bis: "inicio" },
+  ],
+  ventanas: [
+    { x: 5.945, y: 0, m: "h", w: 3.00, alto: 2.00, ante: 0.60 },
+    { x: 1.99, y: 1.15, m: "h", w: 1.60, alto: 2.10, ante: 0.00 },
+    { x: 8.80, y: 1.15, m: "h", w: 1.40, alto: 2.10, ante: 0.00 },
+  ],
+  muebles: [
+    { t: "cama_ind", x: 2.00, y: 5.00, r: 90 },
+    { t: "cama_ind", x: 2.00, y: 3.35, r: 90 },
+    { t: "cama", x: 6.00, y: 3.95, r: 90 },
+    { t: "sofa", x: 7.05, y: 3.07, r: 180 },
+    { t: "mesa_centro", x: 5.35, y: 1.20, r: 0 },
+    { t: "cocineta", x: 9.90, y: 1.22, r: 0 },
+    { t: "lavabo", x: 8.75, y: 6.07, r: 180 },
+    { t: "wc", x: 9.90, y: 6.07, r: 180 },
+    { t: "regadera", x: 10.85, y: 5.17, r: 0 },
+  ],
+};
+
+// tamaño de cada bloque del DXF (ancho x, fondo y, alto) y color
+const MUEBLE = {
+  cama: [1.4, 1.9, 0.50, 0xf1ece2], cama_ind: [1.0, 1.9, 0.50, 0xf1ece2],
+  sofa: [2.2, 0.9, 0.80, 0x5f6f75], sillon: [0.8, 0.8, 0.80, 0x5f6f75], mesa_centro: [1.2, 0.6, 0.42, 0x8a5a33],
+  comedor6: [0.9, 1.8, 0.75, 0x8a5a33, 0.45], wc: [0.42, 0.70, 0.42, 0xffffff], lavabo: [0.55, 0.45, 0.85, 0xffffff],
+  regadera: [0.9, 0.9, 0.06, 0xdfe8ea], cocineta: [1.8, 0.6, 0.90, 0xcfd6d9],
+};
+const PISO = { social: 0xd9cbb4, dormitorio: 0xb98b5e, bano: 0xa9c7c9, cocina: 0xe3d9c6, balcon: 0x9aa5a9 };
+
+// ===================================================================== escena
+const app = document.getElementById("app");
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+app.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0xe9eef0);
+const camera = new THREE.PerspectiveCamera(40, window.innerWidth / window.innerHeight, 0.1, 500);
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+controls.maxPolarAngle = Math.PI / 2 - 0.05;
+controls.minDistance = 4;
+controls.maxDistance = 80;
+
+scene.add(new THREE.HemisphereLight(0xffffff, 0xb8c2c5, 1.6));
+const sol = new THREE.DirectionalLight(0xffffff, 1.6);
+sol.position.set(10, 25, 14);
+sol.castShadow = true;
+sol.shadow.mapSize.set(2048, 2048);
+Object.assign(sol.shadow.camera, { left: -25, right: 25, top: 20, bottom: -20, near: 1, far: 80 });
+scene.add(sol);
+
+const suelo = new THREE.Mesh(new THREE.PlaneGeometry(200, 200), new THREE.MeshStandardMaterial({ color: 0xdfe6e8, roughness: 1 }));
+suelo.rotation.x = -Math.PI / 2; suelo.position.y = -0.21; suelo.receiveShadow = true;
+scene.add(suelo);
+
+const matMuro = new THREE.MeshStandardMaterial({ color: 0xf7f5f0, roughness: 0.9 });
+const matCanto = new THREE.MeshStandardMaterial({ color: 0x3a4246, roughness: 0.8 });
+const matVidrio = new THREE.MeshStandardMaterial({ color: 0x9fd3e0, transparent: true, opacity: 0.45, roughness: 0.1, metalness: 0.1 });
+const matMarco = new THREE.MeshStandardMaterial({ color: 0x8f9aa0, roughness: 0.5, metalness: 0.4 });
+const matPuerta = new THREE.MeshStandardMaterial({ color: 0x8a5a33, roughness: 0.7 });
+const matLosa = new THREE.MeshStandardMaterial({ color: 0xbfc8cb, roughness: 1 });
+
+// plano (x, y) -> escena (x, -y): el frente queda hacia la cámara
+function caja(g, w, h, d, x, y0, z, mat, sombra = true) {
+  const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+  m.position.set(x, y0 + h / 2, z);
+  m.castShadow = sombra; m.receiveShadow = true;
+  g.add(m); return m;
+}
+
+// ---------------------------------------------------------------- muros con aberturas
+function muros(plan, g) {
+  const interiores = plan.cuartos.filter((c) => !c.ext);
+  const lineas = { h: new Map(), v: new Map() };
+  const add = (m, k, a, b) => { const key = k.toFixed(3); if (!lineas[m].has(key)) lineas[m].set(key, []); lineas[m].get(key).push([a, b]); };
+  for (const c of interiores) {
+    add("h", c.y, c.x, c.x + c.w); add("h", c.y + c.l, c.x, c.x + c.w);
+    add("v", c.x, c.y, c.y + c.l); add("v", c.x + c.w, c.y, c.y + c.l);
+  }
+  const aberturas = plan.puertas.map((p) => ({ ...p, kind: p.vano ? "vano" : "puerta" }))
+    .concat(plan.ventanas.map((v) => ({ ...v, kind: "ventana" })));
+  for (const m of ["h", "v"]) {
+    for (const [key, ivs] of lineas[m]) {
+      const k = parseFloat(key);
+      ivs.sort((p, q) => p[0] - q[0]);
+      const unidos = [];
+      for (const iv of ivs) {
+        const u = unidos[unidos.length - 1];
+        if (u && iv[0] <= u[1] + 1e-6) u[1] = Math.max(u[1], iv[1]); else unidos.push([...iv]);
+      }
+      for (const [a, b] of unidos) {
+        const ops = aberturas.filter((o) => o.m === m && Math.abs((m === "h" ? o.y : o.x) - k) < 0.01)
+          .map((o) => { const c = m === "h" ? o.x : o.y; return { ...o, a: c - o.w / 2, b: c + o.w / 2 }; })
+          .filter((o) => o.b > a && o.a < b).sort((p, q) => p.a - q.a);
+        let cur = a - T / 2;
+        const tramo = (s, e, y0, alto) => {
+          if (e - s < 1e-3 || alto <= 0) return;
+          const mid = (s + e) / 2, len = e - s;
+          const mesh = m === "h" ? caja(g, len, alto, T, mid, y0, -k, matMuro) : caja(g, T, alto, len, k, y0, -mid, matMuro);
+          if (y0 + alto >= H - 1e-6) { // canto oscuro en la cara superior (corte de casa de muñecas)
+            if (m === "h") caja(g, len, 0.02, T + 0.002, mid, H, -k, matCanto, false);
+            else caja(g, T + 0.002, 0.02, len, k, H, -mid, matCanto, false);
+          }
+          return mesh;
+        };
+        for (const o of ops) {
+          tramo(cur, o.a, 0, H);
+          if (o.kind === "puerta") { tramo(o.a, o.b, PUERTA_ALTO, H - PUERTA_ALTO); hoja(g, o); }
+          if (o.kind === "ventana") { tramo(o.a, o.b, 0, o.ante); tramo(o.a, o.b, o.ante + o.alto, H - o.ante - o.alto); vidrio(g, o, m, k); }
+          cur = o.b;
+        }
+        tramo(cur, b + T / 2, 0, H);
+      }
+    }
+  }
+}
+
+// hoja de puerta abierta 90° hacia el lado indicado ("+" = hacia +y o +x del plano)
+function hoja(g, p) {
+  const s = p.abre === "-" ? -1 : 1, fin = p.bis === "fin";
+  if (p.m === "h") {
+    const hx = fin ? p.x + p.w / 2 - 0.02 : p.x - p.w / 2 + 0.02;
+    caja(g, 0.04, PUERTA_ALTO - 0.02, p.w, hx, 0, -(p.y + s * (T / 2 + p.w / 2)), matPuerta);
+  } else {
+    const hy = fin ? p.y + p.w / 2 - 0.02 : p.y - p.w / 2 + 0.02;
+    caja(g, p.w, PUERTA_ALTO - 0.02, 0.04, p.x + s * (T / 2 + p.w / 2), 0, -hy, matPuerta);
+  }
+}
+
+// vidrio con marco perimetral en el vano de la ventana
+function vidrio(g, v, m, k) {
+  const c = m === "h" ? v.x : v.y, f = 0.05;
+  const put = (len, alto, along, y0, mat, esp) => m === "h" ? caja(g, len, alto, esp, along, y0, -k, mat, false) : caja(g, esp, alto, len, k, y0, -along, mat, false);
+  put(v.w - 2 * f, v.alto - 2 * f, c, v.ante + f, matVidrio, 0.02);
+  put(v.w, f, c, v.ante, matMarco, 0.08); put(v.w, f, c, v.ante + v.alto - f, matMarco, 0.08);
+  put(f, v.alto, c - v.w / 2 + f / 2, v.ante, matMarco, 0.08); put(f, v.alto, c + v.w / 2 - f / 2, v.ante, matMarco, 0.08);
+  if (v.ante === 0) put(f, v.alto, c, v.ante, matMarco, 0.08); // parante central de la corrediza
+}
+
+// ---------------------------------------------------------------- pisos, muebles y etiquetas
+function etiqueta(texto1, texto2, ancho = 2.4) {
+  const cv = document.createElement("canvas"); cv.width = 512; cv.height = 200;
+  const ctx = cv.getContext("2d");
+  ctx.fillStyle = "rgba(255,255,255,0.92)";
+  ctx.beginPath(); ctx.roundRect(4, 4, 504, 192, 26); ctx.fill();
+  ctx.fillStyle = "#1f2326"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  ctx.font = "bold 58px Calibri, Arial, sans-serif"; ctx.fillText(texto1, 256, 70);
+  ctx.fillStyle = "#4a5a61"; ctx.font = "40px Calibri, Arial, sans-serif"; ctx.fillText(texto2, 256, 145);
+  const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
+  const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, depthTest: false, transparent: true }));
+  sp.scale.set(ancho, ancho * 200 / 512, 1); sp.renderOrder = 10;
+  return sp;
+}
+const fmt = (n, d = 2) => n.toLocaleString("es-PY", { minimumFractionDigits: d, maximumFractionDigits: d });
+
+function construir(plan) {
+  const g = new THREE.Group(), etq = new THREE.Group(), mue = new THREE.Group();
+  g.add(etq, mue);
+  // losa bajo toda la planta
+  const xs = plan.cuartos.flatMap((c) => [c.x, c.x + c.w]), ys = plan.cuartos.flatMap((c) => [c.y, c.y + c.l]);
+  const x0 = Math.min(...xs) - T / 2, x1 = Math.max(...xs) + T / 2, y0 = Math.min(...ys) - T / 2, y1 = Math.max(...ys) + T / 2;
+  caja(g, x1 - x0, 0.2, y1 - y0, (x0 + x1) / 2, -0.2, -(y0 + y1) / 2, matLosa, false);
+  for (const c of plan.cuartos) {
+    const piso = caja(g, c.w, 0.02, c.l, c.x + c.w / 2, 0, -(c.y + c.l / 2), new THREE.MeshStandardMaterial({ color: PISO[c.tipo], roughness: 0.85 }), false);
+    piso.receiveShadow = true;
+    const a = c.ext ? c.w * c.l : (c.w - T) * (c.l - T);
+    const sp = etiqueta(c.n, `${fmt(a)} m² · ${fmt(a * 10.7639, 1)} ft²`, c.w < 2 ? 1.15 : 1.9);
+    sp.position.set(c.x + c.w / 2 + (c.dx || 0), 3.2, -(c.y + c.l / 2 + (c.dy || 0)));
+    etq.add(sp);
+  }
+  muros(plan, g);
+  for (const mb of plan.muebles) {
+    const [w, d, h, col, ox = 0] = MUEBLE[mb.t];
+    const th = mb.r * Math.PI / 180, lx = ox + w / 2, cx = mb.x + Math.cos(th) * lx - Math.sin(th) * d / 2, cy = mb.y + Math.sin(th) * lx + Math.cos(th) * d / 2;
+    const m = caja(mue, w, h, d, cx, 0.02, -cy, new THREE.MeshStandardMaterial({ color: col, roughness: 0.8 }));
+    m.rotation.y = th;
+    if (mb.t === "comedor6") for (const [sx, sy] of [[0, 0.15], [0, 0.7], [0, 1.25], [1.4, 0.15], [1.4, 0.7], [1.4, 1.25]]) {
+      const qx = sx + 0.2, qy = sy + 0.2, px = mb.x + Math.cos(th) * qx - Math.sin(th) * qy, py = mb.y + Math.sin(th) * qx + Math.cos(th) * qy;
+      const ch = caja(mue, 0.4, 0.45, 0.4, px, 0.02, -py, new THREE.MeshStandardMaterial({ color: 0x6b4426, roughness: 0.8 }));
+      ch.rotation.y = th;
+    }
+  }
+  // títulos
+  const t = etiqueta(plan.nombre, plan.nivel, 3.6);
+  t.position.set((x0 + x1) / 2, 0.4, -(y0) + 1.6); etq.add(t);
+  return { g, etq, mue, ancho: x1 - x0, cx: (x0 + x1) / 2, cz: -(y0 + y1) / 2 };
+}
+
+const pb = construir(PB), pa = construir(PA);
+const SEP = 15.5;                       // plantas lado a lado
+pa.g.position.x = SEP;
+scene.add(pb.g, pa.g);
+
+// ===================================================================== vistas y botones
+const vistas = {
+  ambas: { t: new THREE.Vector3((pb.cx + pa.cx + SEP) / 2 - 1.2, 0, pb.cz + 0.6), d: 30 },
+  pb: { t: new THREE.Vector3(pb.cx, 0, pb.cz), d: 15 },
+  pa: { t: new THREE.Vector3(pa.cx + SEP, 0, pa.cz), d: 15 },
+};
+let actual = "ambas";
+function irA(v) {
+  const o = vistas[v];
+  controls.target.copy(o.t);
+  camera.position.set(o.t.x, o.d * 0.92, o.t.z + o.d * 0.42);
+  controls.update();
+}
+function mostrar(v) {
+  actual = v;
+  pb.g.visible = v !== "pa"; pa.g.visible = v !== "pb";
+  for (const id of ["ambas", "pb", "pa"]) document.getElementById("b-" + id).classList.toggle("on", id === v);
+  irA(v);
+}
+document.getElementById("b-ambas").onclick = () => mostrar("ambas");
+document.getElementById("b-pb").onclick = () => mostrar("pb");
+document.getElementById("b-pa").onclick = () => mostrar("pa");
+document.getElementById("b-vista").onclick = () => irA(actual);
+function toggle(id, grupos) {
+  const b = document.getElementById(id);
+  b.onclick = () => { const on = !b.classList.contains("on"); b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); grupos.forEach((g) => (g.visible = on)); };
+}
+toggle("b-etq", [pb.etq, pa.etq]);
+toggle("b-mue", [pb.mue, pa.mue]);
+mostrar("ambas");
+
+window.addEventListener("resize", () => {
+  camera.aspect = window.innerWidth / window.innerHeight; camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+});
+renderer.setAnimationLoop(() => { controls.update(); renderer.render(scene, camera); });
+window.__listo = true;
+</script>
+<script>
+  // aviso si el CDN no responde
+  setTimeout(() => { if (!window.__listo) document.getElementById("err").style.display = "flex"; }, 8000);
+</script>
+</body>
+</html>
