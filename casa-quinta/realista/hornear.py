@@ -1,0 +1,257 @@
+"""Horneado de luz (lightmaps) de casa.blend para el visor web.
+
+  python hornear.py preparar            une los objetos por planta y crea la 2.a UV "lm" -> casa_lm.blend
+  python hornear.py hornear dia|noche   calcula con Cycles la luz (sol, cielo, rebotes, lámparas) -> lm/*.jpg
+  python hornear.py exportar            exporta la geometría y materiales -> web/casa.glb
+
+La luz se guarda como irradiancia (sin el color del material): en el visor se multiplica por las texturas
+de cada material, así el roble, el lino y las paredes conservan todo su detalle.
+"""
+import bpy, os, sys, json, math, ctypes
+import numpy as np
+from PIL import Image
+
+AQUI = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, AQUI)
+args = sys.argv[1:]
+paso = args[0] if args else "preparar"
+def opt(k, d):
+    return type(d)(args[args.index(k) + 1]) if k in args else d
+
+GRUPOS = {"PB": opt("--pb", 2048), "PA": opt("--pa", 2048), "EXT": opt("--ext", 1024)}
+LM = os.path.join(AQUI, "lm"); WEB = os.path.join(AQUI, "web")
+os.makedirs(LM, exist_ok=True); os.makedirs(WEB, exist_ok=True)
+
+
+def seleccionar(obs, activo=None):
+    for o in bpy.context.view_layer.objects: o.select_set(False)
+    for o in obs: o.select_set(True)
+    bpy.context.view_layer.objects.active = activo or obs[0]
+
+
+def trozos_de(o):
+    """UV "lm" de un objeto, en trozos: las piezas escaneadas usan su UV propia; el resto, proyección automática."""
+    me = o.data
+    lm = me.uv_layers.new(name="lm"); me.uv_layers.active = lm; me.uv_layers["UVMap"].active_render = True
+    nf = len(me.polygons)
+    ids = np.zeros(nf, dtype=np.int32)
+    if "ph_id" in me.attributes: me.attributes["ph_id"].data.foreach_get("value", ids)
+    if (ids == 0).any():
+        me.vertices.foreach_set("select", [False] * len(me.vertices)); me.edges.foreach_set("select", [False] * len(me.edges))
+        me.polygons.foreach_set("select", (ids == 0).tolist())
+        seleccionar([o]); bpy.ops.object.mode_set(mode="EDIT"); bpy.ops.mesh.select_mode(type="FACE")
+        grande = sum(p.area for p in me.polygons) > 15
+        bpy.ops.uv.smart_project(angle_limit=math.radians(60), island_margin=0.003 if grande else 0.015, area_weight=0.0, scale_to_bounds=False)
+        bpy.ops.object.mode_set(mode="OBJECT")
+    me = o.data; lm = me.uv_layers["lm"]
+    nl = len(me.loops)
+    uv0 = np.empty(nl * 2, np.float32); me.uv_layers["UVMap"].data.foreach_get("uv", uv0); uv0 = uv0.reshape(-1, 2)
+    uvl = np.empty(nl * 2, np.float32); lm.data.foreach_get("uv", uvl); uvl = uvl.reshape(-1, 2)
+    ls = np.empty(nf, np.int32); me.polygons.foreach_get("loop_start", ls)
+    lt = np.empty(nf, np.int32); me.polygons.foreach_get("loop_total", lt)
+    cara_de_lazo = np.repeat(np.arange(nf), lt)
+    me.calc_loop_triangles()
+    nt = len(me.loop_triangles)
+    tl = np.empty(nt * 3, np.int32); me.loop_triangles.foreach_get("loops", tl); tl = tl.reshape(-1, 3)
+    tp = np.empty(nt, np.int32); me.loop_triangles.foreach_get("polygon_index", tp)
+    co = np.empty(len(me.vertices) * 3, np.float32); me.vertices.foreach_get("co", co); co = co.reshape(-1, 3)
+    lv = np.empty(nl, np.int32); me.loops.foreach_get("vertex_index", lv)
+    p3 = co[lv[tl]]
+    A3 = 0.5 * np.linalg.norm(np.cross(p3[:, 1] - p3[:, 0], p3[:, 2] - p3[:, 0]), axis=1)
+    out = []
+    for k in np.unique(ids):
+        caras = ids == k; lazos = caras[cara_de_lazo]
+        if k > 0:
+            u = uv0[lazos]; mn, mx = u.min(0), u.max(0)
+            u = (u - mn) / np.maximum(mx - mn, 1e-6)          # su atlas propio, llevado a 0..1
+            uvl[lazos] = u
+        t = caras[tp]
+        q = uvl[tl[t]]
+        a = 0.5 * np.abs((q[:, 1, 0] - q[:, 0, 0]) * (q[:, 2, 1] - q[:, 0, 1]) - (q[:, 2, 0] - q[:, 0, 0]) * (q[:, 1, 1] - q[:, 0, 1]))
+        u = uvl[lazos]
+        out.append(dict(o=o, lazos=np.nonzero(lazos)[0], A=float(A3[t].sum()), a=float(a.sum()), mn=u.min(0), mx=u.max(0)))
+    lm.data.foreach_set("uv", uvl.ravel())
+    return out
+
+
+def empaquetar(trozos, res):
+    """Repisas: cada trozo recibe un rectángulo proporcional a su superficie real (misma densidad de luz)."""
+    gap = 4.0 / res
+    trozos = [t for t in trozos if t["A"] > 1e-6 and t["a"] > 1e-9]
+    def armar(k):
+        pos, x, y, fila = [], gap, gap, 0.0
+        for t in sorted(trozos, key=lambda t: -(t["mx"][1] - t["mn"][1]) * math.sqrt(t["A"] / t["a"])):
+            s = k * math.sqrt(t["A"] / t["a"]); w = (t["mx"][0] - t["mn"][0]) * s; h = (t["mx"][1] - t["mn"][1]) * s
+            if w > 1 - 2 * gap: return None
+            if x + w > 1 - gap: x, y, fila = gap, y + fila + gap, 0.0
+            pos.append((t, s, x, y)); x += w + gap; fila = max(fila, h)
+        return pos if y + fila <= 1 - gap else None
+    lo, hi = 1e-4, 10.0
+    for _ in range(40):
+        m = math.sqrt(lo * hi)
+        if armar(m): lo = m
+        else: hi = m
+    pos = armar(lo)
+    por_obj = {}
+    for t, s, x, y in pos:
+        por_obj.setdefault(t["o"].name, []).append((t, s, x, y))
+    for nombre, lista in por_obj.items():
+        me = bpy.data.objects[nombre].data; lm = me.uv_layers["lm"]
+        uv = np.empty(len(me.loops) * 2, np.float32); lm.data.foreach_get("uv", uv); uv = uv.reshape(-1, 2)
+        for t, s, x, y in lista:
+            uv[t["lazos"]] = (uv[t["lazos"]] - t["mn"]) * s + np.array([x, y])
+        lm.data.foreach_set("uv", uv.ravel())
+    total = sum(t["A"] for t in trozos)
+    print(f"  {len(trozos)} trozos, {total:.0f} m2, {lo * res / 100:.1f} texeles por cm (aprox.)", flush=True)
+
+
+def preparar():
+    bpy.ops.wm.open_mainfile(filepath=os.path.join(AQUI, "casa.blend"))
+    for g in GRUPOS:
+        col = bpy.data.collections[g]
+        obs = [o for o in col.objects if o.type == "MESH" and "VIDRIO" not in o.name]
+        seleccionar(obs)
+        bpy.ops.object.make_single_user(object=True, obdata=True)
+        bpy.ops.object.convert(target="MESH")          # aplica modificadores (solidify, subsurf)
+        trozos = []
+        for o in obs:                                  # una sola UV de texturas, con el mismo nombre en todos
+            me = o.data
+            me.transform(o.matrix_world); o.matrix_world.identity()
+            if not me.uv_layers: me.uv_layers.new(name="UVMap")
+            while len(me.uv_layers) > 1: me.uv_layers.remove(me.uv_layers[-1])
+            me.uv_layers[0].name = "UVMap"
+            if "losa" in o.name:                       # la cara de arriba queda bajo el piso y la de abajo nunca se ve
+                import bmesh
+                bm = bmesh.new(); bm.from_mesh(me)
+                bmesh.ops.delete(bm, geom=[f for f in bm.faces if abs(f.normal.z) > 0.5], context="FACES")
+                bm.to_mesh(me); bm.free()
+            trozos += trozos_de(o)
+        empaquetar(trozos, GRUPOS[g])
+        seleccionar(obs)
+        if len(obs) > 1: bpy.ops.object.join()
+        ob = bpy.context.view_layer.objects.active; ob.name = ob.data.name = f"{g}_lm"
+        ob.data.uv_layers.active = ob.data.uv_layers["lm"]; ob.data.uv_layers["UVMap"].active_render = True
+        print(g, len(ob.data.polygons), "caras", flush=True)
+    bpy.ops.wm.save_as_mainfile(filepath=os.path.join(AQUI, "casa_lm.blend"))
+
+
+# ------------------------------------------------------------------ eliminación de ruido (OIDN de Blender)
+def oidn(rgb):
+    lib = None
+    for d in sys.path + [os.path.dirname(bpy.__file__)]:
+        p = os.path.join(d, "bpy", "lib", "libOpenImageDenoise.so.2") if not d.endswith("bpy") else os.path.join(d, "lib", "libOpenImageDenoise.so.2")
+        if os.path.exists(p): lib = ctypes.CDLL(p); break
+    if lib is None: print("sin OIDN"); return rgb
+    lib.oidnNewDevice.restype = ctypes.c_void_p; lib.oidnNewFilter.restype = ctypes.c_void_p
+    for f in ("oidnCommitDevice", "oidnCommitFilter", "oidnExecuteFilter", "oidnReleaseFilter", "oidnReleaseDevice"):
+        getattr(lib, f).argtypes = [ctypes.c_void_p]
+    lib.oidnNewFilter.argtypes = [ctypes.c_void_p, ctypes.c_char_p]
+    lib.oidnSetSharedFilterImage.argtypes = [ctypes.c_void_p, ctypes.c_char_p, ctypes.c_void_p, ctypes.c_int,
+                                            ctypes.c_size_t, ctypes.c_size_t, ctypes.c_size_t, ctypes.c_size_t, ctypes.c_size_t]
+    lib.oidnGetDeviceError.argtypes = [ctypes.c_void_p, ctypes.POINTER(ctypes.c_char_p)]
+    h, w, _ = rgb.shape
+    src = np.ascontiguousarray(rgb, dtype=np.float32); out = np.zeros_like(src)
+    dev = lib.oidnNewDevice(1); lib.oidnCommitDevice(dev)
+    flt = lib.oidnNewFilter(dev, b"RT")
+    lib.oidnSetFilterBool.argtypes = [ctypes.c_void_p, ctypes.c_char_p, ctypes.c_bool]
+    lib.oidnSetFilterBool(flt, b"hdr", True)
+    lib.oidnSetSharedFilterImage(flt, b"color", src.ctypes.data, 3, w, h, 0, 0, 0)
+    lib.oidnSetSharedFilterImage(flt, b"output", out.ctypes.data, 3, w, h, 0, 0, 0)
+    lib.oidnCommitFilter(flt); lib.oidnExecuteFilter(flt)
+    msg = ctypes.c_char_p()
+    if lib.oidnGetDeviceError(dev, ctypes.byref(msg)): print("OIDN:", msg.value)
+    lib.oidnReleaseFilter(flt); lib.oidnReleaseDevice(dev)
+    return out
+
+
+def srgb(x):
+    return np.where(x <= 0.0031308, 12.92 * x, 1.055 * np.power(np.maximum(x, 1e-9), 1 / 2.4) - 0.055)
+
+
+def hornear(modo):
+    bpy.ops.wm.open_mainfile(filepath=os.path.join(AQUI, "casa_lm.blend"))
+    from luces import luz_dia, luz_noche, ajustes_render
+    ajustes_render(); (luz_noche if modo == "noche" else luz_dia)()
+    sc = bpy.context.scene
+    sc.cycles.samples = opt("--muestras", 256); sc.cycles.use_denoising = False
+    sc.render.bake.margin = 8; sc.render.bake.margin_type = "EXTEND"; sc.render.bake.use_clear = True
+    solo = [a for a in args[2:] if a in GRUPOS]
+    for g, res in GRUPOS.items():
+        if solo and g not in solo: continue
+        ob = bpy.data.objects[f"{g}_lm"]
+        img = bpy.data.images.new(f"lm_{g}_{modo}", res, res, float_buffer=True)
+        for slot in ob.material_slots:
+            nt = slot.material.node_tree
+            n = nt.nodes.get("LM") or nt.nodes.new("ShaderNodeTexImage"); n.name = "LM"; n.image = img
+            nt.nodes.active = n
+        seleccionar([ob])
+        import time; t = time.time()
+        bpy.ops.object.bake(type="DIFFUSE", pass_filter={"DIRECT", "INDIRECT"}, uv_layer="lm", margin=8)
+        px = np.empty(res * res * 4, dtype=np.float32); img.pixels.foreach_get(px)
+        rgb = px.reshape(res, res, 4)[::-1, :, :3]                     # fila 0 = arriba
+        np.save(os.path.join(LM, f"{g}_{modo}_crudo.npy"), rgb.astype(np.float16))
+        print(f"{g} {modo}: {res}px, {time.time() - t:.0f} s", flush=True)
+        guardar(g, modo)
+
+
+def rellenar(rgb, valido):
+    """Llena los huecos entre piezas con el color de las vecinas (empujar y tirar por una pirámide), así
+    los niveles chicos del mapa (vista de lejos) no mezclan negro en los bordes."""
+    niveles = [(rgb * valido[..., None], valido.astype(np.float32))]
+    while niveles[-1][1].shape[0] > 1:
+        c, w = niveles[-1]
+        c2 = c.reshape(c.shape[0] // 2, 2, c.shape[1] // 2, 2, 3).sum(axis=(1, 3))
+        w2 = w.reshape(w.shape[0] // 2, 2, w.shape[1] // 2, 2).sum(axis=(1, 3))
+        niveles.append((c2, w2))
+    lleno = niveles[-1][0] / np.maximum(niveles[-1][1], 1e-9)[..., None]
+    for c, w in reversed(niveles[:-1]):
+        arriba = np.repeat(np.repeat(lleno, 2, axis=0), 2, axis=1)
+        propio = c / np.maximum(w, 1e-9)[..., None]
+        k = np.clip(w, 0, 1)[..., None]
+        lleno = propio * k + arriba * (1 - k)
+    return lleno.astype(np.float32)
+
+
+def guardar(g, modo):
+    """Quita el ruido y guarda el mapa como JPG (valor / escala, curva sRGB); la escala va a escalas.json."""
+    rgb = np.load(os.path.join(LM, f"{g}_{modo}_crudo.npy")).astype(np.float32)
+    vacio = rgb.max(axis=2) <= 1e-6
+    rgb = np.maximum(oidn(rgb), 0); rgb[vacio] = 0
+    if g == "EXT":   # bajo la casa no llega luz; si se oculta una planta, ahí se ve pasto como el de al lado
+        lum = rgb.mean(axis=2); vacio |= lum < 0.04 * np.median(lum[~vacio])
+    valido = ~vacio
+    esc = float(np.percentile(rgb.max(axis=2)[valido], 99.7)) if valido.any() else 1.0
+    medio = [float(v) for v in np.median(rgb[valido], axis=0)] if valido.any() else [0.0, 0.0, 0.0]
+    rgb = rellenar(rgb, valido)
+    enc = (srgb(np.clip(rgb / esc, 0, 1)) * 255 + 0.5).astype(np.uint8)
+    Image.fromarray(enc).save(os.path.join(LM, f"{g}_{modo}.jpg"), quality=92)
+    ruta = os.path.join(LM, "escalas.json")
+    escalas = json.load(open(ruta)) if os.path.exists(ruta) else {}
+    escalas[f"{g}_{modo}"] = esc
+    escalas[f"{g}_{modo}_medio"] = medio
+    json.dump(escalas, open(ruta, "w"), indent=1)
+    print(f"  {g}_{modo}.jpg escala {esc:.3f}", flush=True)
+
+
+def exportar():
+    bpy.ops.wm.open_mainfile(filepath=os.path.join(AQUI, "casa_lm.blend"))
+    for o in list(bpy.data.objects):
+        if o.type != "MESH": bpy.data.objects.remove(o)
+    for m in bpy.data.materials:
+        if m.node_tree and m.node_tree.nodes.get("LM"): m.node_tree.nodes.remove(m.node_tree.nodes["LM"])
+        if m.name == "cielo": m.use_backface_culling = True
+    lim = opt("--tex", 512)
+    for im in bpy.data.images:
+        if im.size[0] == 0: continue
+        tope = 1024 if os.sep + "tex" + os.sep in bpy.path.abspath(im.filepath) else lim
+        if max(im.size) > tope:
+            f = tope / max(im.size); im.scale(max(1, int(im.size[0] * f)), max(1, int(im.size[1] * f)))
+    bpy.ops.export_scene.gltf(filepath=os.path.join(WEB, "casa.glb"), export_format="GLB", export_image_format="JPEG",
+                              export_jpeg_quality=85, export_texcoords=True, export_normals=True, export_tangents=False,
+                              export_materials="EXPORT", export_cameras=False, export_lights=False, export_yup=True,
+                              export_apply=True)
+    print("glb", os.path.getsize(os.path.join(WEB, "casa.glb")) // 1024, "KB")
+
+
+if paso == "guardar": guardar(args[1], args[2])
+else: {"preparar": preparar, "exportar": exportar}.get(paso, lambda: hornear(args[1] if len(args) > 1 else "dia"))()

@@ -1,0 +1,9 @@
+# se regeneran con los scripts (descargar_polyhaven.py, preparar_texturas.py, construir.py, hornear.py)
+assets/
+tex/
+lm/
+*.blend
+*.blend1
+web/*.glb
+web/node_modules/
+__pycache__/

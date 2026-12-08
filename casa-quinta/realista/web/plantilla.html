@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Residencia tipo quinta · Modelo 3D realista</title>
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #e8e1d4; font-family: Calibri, "Segoe UI", Arial, sans-serif; color: #1f2326; }
+  #app { position: fixed; inset: 0; }
+  #panel { position: fixed; top: 16px; left: 16px; background: rgba(255,255,255,.93); border-radius: 12px; padding: 14px 16px; box-shadow: 0 4px 18px rgba(0,0,0,.14); max-width: 310px; }
+  #panel h1 { font-family: Cambria, Georgia, serif; font-size: 19px; margin: 0 0 4px; }
+  #panel p { font-size: 13px; margin: 0 0 10px; color: #4a5a61; line-height: 1.35; }
+  .row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+  button { font: inherit; font-size: 13px; border: 1px solid #c9d3d6; background: #fff; border-radius: 8px; padding: 6px 10px; cursor: pointer; color: #1f2326; }
+  button.on { background: #c2562d; border-color: #c2562d; color: #fff; }
+  button:focus-visible { outline: 2px solid #2f6f73; outline-offset: 2px; }
+  #legend { font-size: 12px; color: #4a5a61; line-height: 1.55; }
+  .sw { display: inline-block; width: 11px; height: 11px; border-radius: 3px; vertical-align: -1px; margin-right: 4px; border: 1px solid rgba(0,0,0,.12); }
+  #fps { position: fixed; right: 12px; bottom: 10px; font-size: 12px; color: #4a5a61; background: rgba(255,255,255,.75); border-radius: 6px; padding: 3px 7px; }
+  #letrero { position: fixed; left: 50%; bottom: 34px; transform: translate(-50%, 8px); text-align: center; color: #fff; background: rgba(24,22,20,.62); border-radius: 14px; padding: 10px 22px 9px; opacity: 0; transition: opacity .45s, transform .45s; pointer-events: none; backdrop-filter: blur(4px); }
+  #letrero.ver { opacity: 1; transform: translate(-50%, 0); }
+  #letrero-texto { font-family: Cambria, Georgia, serif; font-size: 26px; letter-spacing: .3px; }
+  #letrero-ayuda { font-size: 12.5px; opacity: .85; margin-top: 2px; }
+  #letrero-ayuda:empty { display: none; }
+  #fundido { position: fixed; inset: 0; background: #0d0c0b; opacity: 0; pointer-events: none; }
+  #cargando { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 17px; color: #4a5a61; background: #e8e1d4; z-index: 5; }
+  #err { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; text-align: center; padding: 24px; font-size: 16px; }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="cargando">Abriendo la casa…</div>
+<div id="panel">
+  <h1>Residencia tipo quinta</h1>
+  <p>Luz calculada en Blender (Cycles): sol de la tarde, reflejos entre paredes y lámparas de noche. Arrastra para girar, rueda para acercar, clic derecho para desplazar. «Recorrer» te deja caminar por dentro con las flechas.</p>
+  <div class="row" role="group" aria-label="Cámara">
+    <button id="b-ambas" class="on">Vista aérea</button>
+    <button id="b-interior">Interior del salón</button>
+    <button id="b-noche" aria-pressed="false">Noche</button>
+  </div>
+  <div class="row" role="group" aria-label="Recorrido">
+    <button id="b-recorrer">Recorrer</button>
+    <button id="b-visita">Visita guiada</button>
+  </div>
+  <div class="row" role="group" aria-label="Plantas">
+    <button id="b-pb">Planta baja</button>
+    <button id="b-pa">Planta alta</button>
+    <button id="b-etq" class="on" aria-pressed="true">Etiquetas</button>
+  </div>
+  <div id="legend">
+    <span class="sw" style="background:#c4a076"></span>Piso de roble claro
+    <span class="sw" style="background:#ece8e0;margin-left:8px"></span>Paredes<br>
+    <span class="sw" style="background:#a9c4a4"></span>Cocina verde salvia
+    <span class="sw" style="background:#e2d8c6;margin-left:8px"></span>Cortinas de lino
+  </div>
+</div>
+<div id="fps"></div>
+<div id="fundido"></div>
+<div id="letrero" aria-live="polite"><div id="letrero-texto"></div><div id="letrero-ayuda"></div></div>
+<script type="application/json" id="muebles-datos">__MUEBLES__</script>
+<script type="application/json" id="escalas-datos">__ESCALAS__</script>
+__DATOS__
+<script>__APP__</script>
+</body>
+</html>
