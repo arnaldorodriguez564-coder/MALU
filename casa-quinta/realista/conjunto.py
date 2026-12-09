@@ -645,12 +645,35 @@ def quitar_juntas(tol=0.002):
     print("juntas internas quitadas:", len(borrar))
 
 
+def triangular_sin_grietas():
+    """Una cara con vértices alineados (p. ej. tres puntos sobre el mismo canto) se triangula con un
+    triángulo de área nula y una diagonal larga que no comparte vértices con la cara vecina: grieta de un
+    píxel. Se triangula aquí y se gira la arista larga de cada triángulo nulo hasta que no quede ninguno."""
+    total = 0
+    for o in [o for o in bpy.data.objects if o.type == "MESH" and ESTRUCTURA.match(o.name)]:
+        bm = bmesh.new(); bm.from_mesh(o.data)
+        bmesh.ops.triangulate(bm, faces=bm.faces[:], quad_method="BEAUTY", ngon_method="BEAUTY")
+        for _ in range(20):
+            nulos = [f for f in bm.faces if f.is_valid and f.calc_area() < 1e-7]
+            if not nulos: break
+            girar = []
+            for f in nulos:
+                e = max(f.edges, key=lambda e: e.calc_length())
+                if len(e.link_faces) == 2 and e not in girar: girar.append(e)
+            if not girar: break
+            r = bmesh.ops.rotate_edges(bm, edges=girar, use_ccw=False)
+            total += len(r["edges"])
+        bm.to_mesh(o.data); bm.free(); o.data.update()
+    print("diagonales giradas:", total)
+
+
 if __name__ == "__main__":
     casa(); muralla(); frente(); suelos(); deck(); vecinos(); vegetacion()
     for _ in range(3): limpiar_coplanares()  # una cara resuelta puede tapar a otra: varias pasadas
     quitar_juntas()
     soldar_t()
     quitar_internas()
+    triangular_sin_grietas()
     f = os.path.join(V2, "lamparas.json"); L = json.load(open(f)); L += LAMP; json.dump(L, open(f, "w"), indent=1)
     from luces import luz_dia, ajustes_render
     luz_dia(); ajustes_render()
