@@ -30,7 +30,7 @@
       "ancho": 3.95,
       "largo": 2.7,
       "piso": "ceramico",
-      "etiqueta_dx": -0.6,
+      "etiqueta_dx": 0.5,
       "etiqueta_dy": 0.3
     },
     {
@@ -47,7 +47,9 @@
       "y": 4.65,
       "ancho": 2.3,
       "largo": 1.5,
-      "etiqueta_dx": 0.35
+      "etiqueta_dx": 0.1,
+      "etiqueta_dy": 0.34,
+      "etiqueta_escala": 0.75
     },
     {
       "nombre": "Lav.",
@@ -55,7 +57,7 @@
       "y": 4.65,
       "ancho": 1.05,
       "largo": 1.5,
-      "etiqueta_dy": -0.45
+      "etiqueta_dy": -0.15
     },
     {
       "nombre": "Baño 2",
@@ -63,7 +65,9 @@
       "y": 4.65,
       "ancho": 2.3,
       "largo": 1.5,
-      "etiqueta_dx": -0.35
+      "etiqueta_dx": -0.35,
+      "etiqueta_dy": 0.34,
+      "etiqueta_escala": 0.75
     }
   ],
   "puertas": [

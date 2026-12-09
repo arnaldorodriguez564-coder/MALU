@@ -28,7 +28,7 @@
       "y": 0,
       "ancho": 3.93,
       "largo": 3.15,
-      "etiqueta_dy": -0.5
+      "etiqueta_dy": -0.95
     },
     {
       "nombre": "Balcón",
@@ -47,7 +47,7 @@
       "y": 1.15,
       "ancho": 3.94,
       "largo": 1.55,
-      "etiqueta_dx": -0.4,
+      "etiqueta_dx": -0.55,
       "etiqueta_dy": 0.1
     },
     {
@@ -64,7 +64,9 @@
       "y": 3.15,
       "ancho": 3.98,
       "largo": 3.0,
-      "etiqueta_dx": 0.9
+      "etiqueta_dx": 0.96,
+      "etiqueta_dy": 0.6,
+      "etiqueta_escala": 0.85
     },
     {
       "nombre": "Suite",
@@ -72,7 +74,8 @@
       "y": 3.15,
       "ancho": 3.93,
       "largo": 3.0,
-      "etiqueta_dx": 0.9
+      "etiqueta_dx": 0.9,
+      "etiqueta_dy": 0.6
     },
     {
       "nombre": "Baño",
@@ -80,8 +83,8 @@
       "y": 4.65,
       "ancho": 3.94,
       "largo": 1.5,
-      "etiqueta_dx": -0.1,
-      "etiqueta_dy": -0.2
+      "etiqueta_dx": 0.5,
+      "etiqueta_dy": -0.3
     }
   ],
   "puertas": [

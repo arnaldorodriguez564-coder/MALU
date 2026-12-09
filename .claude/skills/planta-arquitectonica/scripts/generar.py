@@ -1,6 +1,8 @@
 """Planta arquitectónica de nivel profesional a partir de un JSON de cuartos, puertas, ventanas y muebles.
 
-Uso:  python generar.py proyecto.json salida.dxf [--png vista.png]
+Uso:  python generar.py proyecto.json salida.dxf [--png vista.png] [--pdf plano.pdf] [--hoja A2]
+--hoja A0..A4 ajusta el marco a ese papel (horizontal) a la escala del membrete; --pdf lo imprime a escala exacta,
+en blanco y negro y con grosores de pluma (sin --hoja, el PDF usa la hoja más chica en que entra).
 Coordenadas en metros, a ejes de muro, origen en la esquina inferior izquierda de la construcción.
 Ver SKILL.md para el formato completo. Todas las secciones salvo "cuartos" son opcionales.
 """
@@ -74,8 +76,9 @@ PISOS = {  # patrón, escala, ángulo
     "jardin": ("GRASS", 0.5, 0), "concreto": ("AR-CONC", 0.03, 0), "adoquin": ("BRICK", 0.6, 0),
 }
 
-def main(src, out, png=None):
+def main(src, out, png=None, pdf=None, hoja=None):
     d = json.load(open(src, encoding="utf-8"))
+    hoja = hoja or d.get("hoja")
     te, ti = d.get("muro_exterior", 0.15), d.get("muro_interior", 0.12)
     rooms = d["cuartos"]; interiores = [r for r in rooms if not r.get("exterior")]
     doc = ezdxf.new("R2018", setup=True); doc.units = ezdxf.units.M
@@ -107,7 +110,8 @@ def main(src, out, png=None):
         if piso in PISOS:
             pat, sc, ang = PISOS[piso]
             h = msp.add_hatch(dxfattribs={"layer": "A-JARDIN" if piso == "jardin" else "A-PISOS"})
-            h.set_pattern_fill(pat, color=94 if piso == "jardin" else 251, scale=sc, angle=ang)
+            # las escalas de PISOS están pensadas para los patrones en pulgadas; el dibujo es métrico (patrones ISO, en mm)
+            h.set_pattern_fill(pat, color=94 if piso == "jardin" else 251, scale=sc / 25.4, angle=ang)
             h.paths.add_polyline_path([(r["x"], r["y"]), (r["x"] + r["ancho"], r["y"]),
                                        (r["x"] + r["ancho"], r["y"] + r["largo"]), (r["x"], r["y"] + r["largo"])], is_closed=True)
         if r.get("exterior"):
@@ -188,10 +192,11 @@ def main(src, out, png=None):
         a = (r["ancho"] - (0 if r.get("exterior") else ti)) * (r["largo"] - (0 if r.get("exterior") else ti))
         areas.append((r["nombre"], a, bool(r.get("exterior"))))
         cx = r["x"] + r["ancho"] / 2 + r.get("etiqueta_dx", 0); cy = r["y"] + r["largo"] / 2 + r.get("etiqueta_dy", 0)
-        txt(r["nombre"].upper(), (cx, cy + 0.1), 0.2, TA.BOTTOM_CENTER)
-        txt(f"{a:.2f} m²", (cx, cy - 0.02), 0.12, TA.TOP_CENTER, 8)
+        k = r.get("etiqueta_escala", 1.0)      # < 1 achica la etiqueta en locales chicos
+        txt(r["nombre"].upper(), (cx, cy + 0.1 * k), 0.2 * k, TA.BOTTOM_CENTER)
+        txt(f"{a:.2f} m²", (cx, cy - 0.02 * k), 0.12 * k, TA.TOP_CENTER, 8)
         npt = r.get("npt", 0.0 if r.get("exterior") else d.get("npt_interior", 0.15))
-        txt(f"N.P.T. {'±' if npt == 0 else '+' if npt > 0 else ''}{npt:.2f}", (cx, cy - 0.24), 0.1, TA.TOP_CENTER, 8)
+        txt(f"N.P.T. {'±' if npt == 0 else '+' if npt > 0 else ''}{npt:.2f}", (cx, cy - 0.24 * k), 0.1 * k, TA.TOP_CENTER, 8)
 
     # ------------------------------------------------ ejes y cotas
     xs = sorted({round(v, 3) for r in interiores for v in (r["x"], r["x"] + r["ancho"])})
@@ -200,14 +205,21 @@ def main(src, out, png=None):
     top = max(by1, outer.bounds[3]) + 0.6; left = min(bx0, outer.bounds[0]) - 0.6
     def dim(p1, p2, base, ang=0):
         msp.add_linear_dim(base=base, p1=p1, p2=p2, angle=ang, dimstyle="ARQ", dxfattribs={"layer": "A-COTAS"}).render()
-    for i, x in enumerate(xs):
-        msp.add_line((x, outer.bounds[1] - 0.3), (x, top + 1.5), dxfattribs={"layer": "A-EJES"})
-        msp.add_circle((x, top + 1.8), 0.3, dxfattribs={"layer": "A-TEXTOS"})
-        txt(str(i + 1), (x, top + 1.8), 0.24)
-    for i, y in enumerate(ys):
-        msp.add_line((left - 1.5, y), (outer.bounds[2] + 0.3, y), dxfattribs={"layer": "A-EJES"})
-        msp.add_circle((left - 1.8, y), 0.3, dxfattribs={"layer": "A-TEXTOS"})
-        txt(chr(65 + i), (left - 1.8, y), 0.24)
+    def escalonar(vs):
+        # ejes a menos de un globo de distancia: el globo siguiente se corre 0.7 hacia afuera para que no se pisen
+        off = []
+        for i, v in enumerate(vs):
+            off.append(0.7 if i and v - vs[i - 1] < 0.66 and off[-1] == 0 else 0.0)
+        return off
+    ox, oy = escalonar(xs), escalonar(ys)
+    for i, (x, o) in enumerate(zip(xs, ox)):
+        msp.add_line((x, outer.bounds[1] - 0.3), (x, top + 1.5 + o), dxfattribs={"layer": "A-EJES"})
+        msp.add_circle((x, top + 1.8 + o), 0.3, dxfattribs={"layer": "A-TEXTOS"})
+        txt(str(i + 1), (x, top + 1.8 + o), 0.24)
+    for i, (y, o) in enumerate(zip(ys, oy)):
+        msp.add_line((left - 1.5 - o, y), (outer.bounds[2] + 0.3, y), dxfattribs={"layer": "A-EJES"})
+        msp.add_circle((left - 1.8 - o, y), 0.3, dxfattribs={"layer": "A-TEXTOS"})
+        txt(chr(65 + i), (left - 1.8 - o, y), 0.24)
     for a, b in zip(xs, xs[1:]):
         dim((a, ys[-1]), (b, ys[-1]), (0, top + 0.1))
     dim((xs[0], ys[-1]), (xs[-1], ys[-1]), (0, top + 0.7))
@@ -238,13 +250,27 @@ def main(src, out, png=None):
             txt(lab, (px - ux * 0.35 * (1 if lab == c["nombre"] else -1), py - uy * 0.35 * (1 if lab == c["nombre"] else -1)), 0.18)
 
     # ------------------------------------------------ hoja: marco, tablas y membrete
-    X0 = left - 2.6; Y0 = (by0 if T else outer.bounds[1]) - 2.2; Y1 = top + 2.6
+    X0 = left - 2.6 - max(oy); Y0 = (by0 if T else outer.bounds[1]) - 2.2; Y1 = top + 2.6 + max(ox)
     # alto mínimo de la hoja para que tablas y notas no tapen el membrete
     n_areas = sum(1 for a in areas if not a[2]) + 1 + (2 if T else 0)
     alto_tablas = sum(0.72 + (n + 1) * 0.36 for n in (n_areas, len(tipos_p), len(tipos_v)))
     alto_notas = 0.35 + 0.3 * len(d.get("notas", [0] * 4))
-    Y1 = max(Y1, Y0 + 0.62 * 7.6 + 0.4 + 0.7 + alto_tablas + alto_notas)
+    minimo = 0.62 * 7.6 + 0.4 + 0.7 + alto_tablas + alto_notas
+    Y1 = max(Y1, Y0 + minimo)
     PX = max(bx1, outer.bounds[2]) + 1.8; X1 = PX + 6.4
+    esc = escala(d)
+    if hoja or pdf:
+        # marco del tamaño del papel a la escala del membrete; el dibujo queda centrado a la izquierda del panel
+        hoja = hoja or next((h for h in ("A4", "A3", "A2", "A1", "A0") if cabe(h, esc, X1 - X0, Y1 - Y0)), "A0")
+        if not cabe(hoja, esc, X1 - X0, Y1 - Y0):
+            raise SystemExit(f"El plano no entra en {hoja} a 1:{esc}: necesita {(X1 - X0) * 1000 / esc + MARGEN[0] + MARGEN[1]:.0f} x "
+                             f"{(Y1 - Y0) * 1000 / esc + 2 * MARGEN[1]:.0f} mm")
+        from ezdxf import bbox
+        e = bbox.extents(msp)                     # solo el dibujo: el marco y el panel todavía no existen
+        W, H = marco_m(hoja, esc); panel = X1 - PX
+        X0 = (e.extmin.x + e.extmax.x) / 2 - (W - panel) / 2; X1 = X0 + W; PX = X1 - panel
+        Y0 = (e.extmin.y + e.extmax.y) / 2 - H / 2; Y1 = Y0 + H
+        doc.header["$LTSCALE"] = 0.01 * esc       # ejes y trazos con rayas de unos 20 mm en el papel
     rect(X0, Y0, X1, Y1, "A-MARCO", lineweight=70)
     msp.add_line((PX, Y0), (PX, Y1), dxfattribs={"layer": "A-MARCO", "lineweight": 50})
     def tabla(y, titulo, cols, filas):
@@ -262,7 +288,7 @@ def main(src, out, png=None):
             for (c, f), v in zip(cols, row):
                 txt(str(v), (xx + 0.08, y - (k + 0.5) * rh), 0.12 if k else 0.11, TA.MIDDLE_LEFT, 7 if k else 4); xx += W * f
         return y - len(allrows) * rh - 0.6
-    y = Y1 - 0.7
+    y = Y1 - 0.7 - (1.3 if Y1 - Y0 - minimo >= 1.3 else 0)   # con lugar, las tablas empiezan debajo del norte
     a_int = sum(a for _, a, e in areas if not e)
     a_cons = outer.buffer(te / 2, join_style=2).area
     filas = [[n, f"{a:.2f}"] for n, a, e in areas if not e]
@@ -307,6 +333,55 @@ def main(src, out, png=None):
     doc.saveas(out)
     print(f"DXF: {out} | área interior {a_int:.2f} m² | construida {a_cons:.2f} m² | puertas {sum(v['n'] for v in tipos_p.values())} | ventanas {sum(v['n'] for v in tipos_v.values())}")
     if png: preview(doc, png)
+    if pdf: imprimir(doc, pdf, hoja, esc, X0, Y0)
+
+# ------------------------------------------------------------------ hoja e impresión
+PAPEL = {"A4": (297, 210), "A3": (420, 297), "A2": (594, 420), "A1": (841, 594), "A0": (1189, 841)}  # mm, horizontal
+MARGEN = (20, 10)  # mm: izquierdo (para encuadernar) y los demás
+
+def escala(d):
+    return int(str(d.get("membrete", {}).get("escala", "1:75")).split(":")[-1])
+
+def marco_m(hoja, esc):
+    pw, ph = PAPEL[hoja]
+    return (pw - MARGEN[0] - MARGEN[1]) * esc / 1000, (ph - 2 * MARGEN[1]) * esc / 1000
+
+def cabe(hoja, esc, w, h):
+    W, H = marco_m(hoja, esc)
+    return w <= W + 1e-6 and h <= H + 1e-6
+
+# capa: (grosor de pluma en mm, gris de 0 = negro a 1 = blanco)
+PLUMAS = {"A-MUROS": (0.50, 0), "A-MUROS-RELLENO": (0.09, 0.45), "A-PUERTAS": (0.25, 0), "A-VENTANAS": (0.25, 0),
+          "A-MOBILIARIO": (0.13, 0.45), "A-SANITARIOS": (0.18, 0.3), "A-PISOS": (0.05, 0.78), "A-JARDIN": (0.09, 0.6),
+          "A-COTAS": (0.13, 0), "A-EJES": (0.13, 0.4), "A-TEXTOS": (0.18, 0), "A-CORTES": (0.35, 0),
+          "A-TERRENO": (0.25, 0.2), "A-CANCELERIA": (0.18, 0), "A-MARCO": (0.18, 0)}
+
+def imprimir(doc, ruta, hoja, esc, X0, Y0):
+    """PDF vectorial a escala exacta: 1 m del dibujo = 1000/esc mm del papel."""
+    import matplotlib; matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    from ezdxf.addons.drawing import RenderContext, Frontend
+    from ezdxf.addons.drawing.config import Configuration, BackgroundPolicy, ColorPolicy, LineweightPolicy
+    from ezdxf.addons.drawing.matplotlib import MatplotlibBackend
+    st = doc.styles.get("ARQ")
+    if st: st.dxf.font = "LiberationSans-Regular.ttf"   # mismas medidas que Arial, que en Linux no suele estar
+    def pluma(ent, p):
+        g, gris = PLUMAS.get(p.layer.upper(), (0.18, 0))
+        if ent.dxf.hasattr("color") and ent.dxf.color == 8: gris = max(gris, 0.45)
+        if ent.dxf.hasattr("lineweight") and ent.dxf.lineweight > 0: g = ent.dxf.lineweight / 100
+        v = round(255 * gris); p.color = f"#{v:02x}{v:02x}{v:02x}"; p.lineweight = g
+    pw, ph = PAPEL[hoja]; k = esc / 1000
+    fig = plt.figure(figsize=(pw / 25.4, ph / 25.4)); ax = fig.add_axes([0, 0, 1, 1]); ax.set_axis_off()
+    cfg = Configuration(background_policy=BackgroundPolicy.WHITE, color_policy=ColorPolicy.COLOR,
+                        lineweight_policy=LineweightPolicy.ABSOLUTE, lineweight_scaling=1.0)
+    fe = Frontend(RenderContext(doc), MatplotlibBackend(ax, adjust_figure=False), config=cfg)
+    fe.push_property_override_function(pluma)
+    fe.draw_layout(doc.modelspace(), finalize=True)
+    x0, y0 = X0 - MARGEN[0] * k, Y0 - MARGEN[1] * k
+    ax.set_xlim(x0, x0 + pw * k); ax.set_ylim(y0, y0 + ph * k); ax.set_aspect("equal", adjustable="box")
+    fig.savefig(ruta, format="pdf", facecolor="white")
+    plt.close(fig)
+    print(f"PDF: {ruta} | {hoja} horizontal ({pw} x {ph} mm) a 1:{esc}")
 
 def preview(doc, png):
     import matplotlib; matplotlib.use("Agg")
@@ -319,4 +394,5 @@ def preview(doc, png):
 
 if __name__ == "__main__":
     a = sys.argv[1:]
-    main(a[0], a[1], a[a.index("--png") + 1] if "--png" in a else None)
+    op = lambda k: a[a.index(k) + 1] if k in a else None
+    main(a[0], a[1], op("--png"), op("--pdf"), op("--hoja"))

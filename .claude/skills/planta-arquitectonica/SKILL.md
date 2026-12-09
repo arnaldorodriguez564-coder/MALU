@@ -21,9 +21,15 @@ description: Genera en DXF (AutoCAD) una planta arquitectónica con muros achura
    - `muebles`: tipo (cama, sofa, comedor, wc, lavabo, regadera, cocineta, refri), x, y de la esquina inferior
      izquierda del bloque y `rot` en grados (gira alrededor de ese punto). Déjalos a 0.08 m de la cara del muro
      y fuera del abatimiento de las puertas.
+   - En locales chicos, `etiqueta_escala` (por ejemplo 0.75) achica nombre, área y N.P.T. para que no los pisen
+     puertas ni muebles.
 3. Ejecuta: `python scripts/generar.py datos.json planta.dxf --png vista.png`
-4. Mira la vista previa: revisa que las puertas abran hacia dentro del cuarto correcto y que los muebles no
-   choquen. Corrige el JSON y vuelve a ejecutar si hace falta.
+   Para imprimir agrega `--pdf plano.pdf --hoja A2` (A4 a A0, horizontal): el marco se ajusta al papel a la escala
+   del membrete (márgenes de 20 mm a la izquierda y 10 mm en los demás lados) y el PDF sale vectorial, a escala exacta,
+   en blanco y negro con grosores de pluma por capa. Sin `--hoja` usa la hoja más chica en que entra; si no entra en
+   la pedida, el script lo avisa con la medida necesaria.
+4. Mira la vista previa: revisa que las puertas abran hacia dentro del cuarto correcto, que los muebles no
+   choquen y que ningún texto quede sobre un abatimiento, un mueble, un muro o una línea de eje. Corrige el JSON y vuelve a ejecutar si hace falta.
 5. Entrega el DXF (File > Open, luego `ZOOM` `E`) y reporta el área útil.
 
 ## Nivel profesional (opcional)
