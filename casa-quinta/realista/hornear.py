@@ -235,10 +235,129 @@ def guardar(g, modo):
     print(f"  {g}_{modo}.jpg escala {esc:.3f}", flush=True)
 
 
+def afilar_biseles(o, ancho=0.0045, junta=0.0015, extra=0.0003):
+    """Biseles chicos (contramarcos, hojas de puerta, frentes de muebles): contra un muro, la ranura del bisel deja
+    ver la franja del muro que quedó en sombra bajo la pieza y en pantalla sale una línea punteada oscura.
+    Cada vértice del bisel va al plano de la cara recta de su pieza que tiene delante (dentro de 4,5 mm, mismo
+    material): el bisel queda sin área y las caras rectas llegan a la arista viva. Si esa cara apoya contra otra
+    (un muro a menos de 1,5 mm, mirando al revés), el vértice entra 0,3 mm en el muro para que no quede grieta.
+    La UV de luz no cambia: se hace al exportar, sin volver a hornear."""
+    import bmesh
+    me = o.data
+    ph = np.zeros(len(me.polygons), dtype=np.int32)              # las piezas escaneadas no se tocan
+    if "ph_id" in me.attributes: me.attributes["ph_id"].data.foreach_get("value", ph)
+    bm = bmesh.new(); bm.from_mesh(me); bm.faces.ensure_lookup_table()
+    planos, inclinadas = {}, []
+    for f in bm.faces:
+        if ph[f.index]: continue
+        n = f.normal; c = [abs(x) for x in n]
+        if max(c) > 0.999:                                       # cara recta: su plano y su extensión en los otros ejes
+            a = c.index(max(c)); b, d = [k for k in range(3) if k != a]
+            vs = [v.co for v in f.verts]
+            planos.setdefault((a, 1 if n[a] > 0 else -1, f.material_index), []).append(
+                (vs[0][a], min(v[b] for v in vs), max(v[b] for v in vs), min(v[d] for v in vs), max(v[d] for v in vs)))
+        elif sum(x > 0.02 for x in c) >= 2:                      # cara inclinada y angosta: parte de un bisel
+            ejes = [k for k in range(3) if c[k] > 0.02]
+            if all(max(v.co[k] for v in f.verts) - min(v.co[k] for v in f.verts) <= ancho for k in ejes): inclinadas.append(f)
+    tablas, todas = {}, {}
+    for k, lst in planos.items():
+        tablas[k] = np.array(sorted(lst)); todas.setdefault(k[:2], []).extend(lst)
+    todas = {k: np.array(sorted(lst)) for k, lst in todas.items()}
+    def cerca(arr, a, lo, hi, v):          # caras de la tabla con plano en [lo, hi] que cubren al vértice
+        b, d = [k for k in range(3) if k != a]
+        sub = arr[np.searchsorted(arr[:, 0], lo - 1e-7):np.searchsorted(arr[:, 0], hi + 1e-7)]
+        return sub[(sub[:, 1] - ancho <= v.co[b]) & (v.co[b] <= sub[:, 2] + ancho) & (sub[:, 3] - ancho <= v.co[d]) & (v.co[d] <= sub[:, 4] + ancho)]
+    suma, mat = {}, {}
+    for f in inclinadas:
+        for v in f.verts:
+            suma[v] = suma[v] + f.normal * f.calc_area() if v in suma else f.normal * f.calc_area(); mat[v] = f.material_index
+    movidos = 0
+    for v, nv in suma.items():
+        if nv.length == 0: continue
+        nv = nv.normalized(); co = v.co.copy()
+        for a in range(3):
+            if abs(nv[a]) < 0.15: continue
+            s_ = 1 if nv[a] > 0 else -1; arr = tablas.get((a, s_, mat[v]))
+            if arr is None: continue
+            sub = cerca(arr, a, *((v.co[a], v.co[a] + ancho) if s_ > 0 else (v.co[a] - ancho, v.co[a])), v)
+            if not len(sub): continue
+            p = sub[np.argmin(np.abs(sub[:, 0] - v.co[a])), 0]
+            muro = todas.get((a, -s_))
+            muro = cerca(muro, a, *((p, p + junta) if s_ > 0 else (p - junta, p)), v) if muro is not None else []
+            meta = (muro[np.argmin(np.abs(muro[:, 0] - p)), 0] + s_ * extra) if len(muro) else p
+            if abs(meta - v.co[a]) > 1e-6: co[a] = meta       # también los que ya estaban en el plano: todos entran al muro
+        if (co - v.co).length > 1e-7: v.co = co; movidos += 1
+    bm.to_mesh(me); bm.free()
+    print(f"{o.name}: {len(inclinadas)} caras de bisel, {movidos} vértices llevados a la arista viva")
+
+
+def separar_coplanares(o, retiro=0.0005):
+    """Caras rectas en el mismo plano, mirando al mismo lado, que se pisan (las puntas de los contramarcos
+    verticales sobre el dintel): titilan. La región más chica se retira medio milímetro hacia atrás."""
+    import bmesh
+    me = o.data
+    ph = np.zeros(len(me.polygons), dtype=np.int32)
+    if "ph_id" in me.attributes: me.attributes["ph_id"].data.foreach_get("value", ph)
+    bm = bmesh.new(); bm.from_mesh(me); bm.faces.ensure_lookup_table()
+    eje = {}
+    for f in bm.faces:
+        if ph[f.index]: continue
+        c = [abs(x) for x in f.normal]
+        if max(c) > 0.999:
+            a = c.index(max(c)); eje[f] = (a, 1 if f.normal[a] > 0 else -1, round(f.verts[0].co[a], 5))
+    region, regiones = {}, []
+    for f0, k in eje.items():                 # regiones: caras recta unidas por aristas, mismo plano y sentido
+        if f0 in region: continue
+        r = [f0]; region[f0] = len(regiones); pila = [f0]
+        while pila:
+            for e in pila.pop().edges:
+                for g in e.link_faces:
+                    if g not in region and eje.get(g) == k: region[g] = len(regiones); r.append(g); pila.append(g)
+        regiones.append((k, r))
+    def poli2d(f, a):
+        b, d = [i for i in range(3) if i != a]; return [(v.co[b], v.co[d]) for v in f.verts]
+    def recorte(P, Q):                        # intersección de dos polígonos convexos (Sutherland-Hodgman)
+        def lado(p, a, b): return (b[0] - a[0]) * (p[1] - a[1]) - (b[1] - a[1]) * (p[0] - a[0])
+        if sum(Q[i][0] * Q[(i + 1) % len(Q)][1] - Q[(i + 1) % len(Q)][0] * Q[i][1] for i in range(len(Q))) < 0: Q = Q[::-1]   # antihorario
+        out = P
+        for i in range(len(Q)):
+            a, b = Q[i], Q[(i + 1) % len(Q)]; ent, out = out, []
+            for j in range(len(ent)):
+                p, q = ent[j], ent[(j + 1) % len(ent)]; lp, lq = lado(p, a, b), lado(q, a, b)
+                if lp >= 0: out.append(p)
+                if (lp >= 0) != (lq >= 0):
+                    t = lp / (lp - lq); out.append((p[0] + t * (q[0] - p[0]), p[1] + t * (q[1] - p[1])))
+            if not out: return 0.0
+        return abs(sum(out[i][0] * out[(i + 1) % len(out)][1] - out[(i + 1) % len(out)][0] * out[i][1] for i in range(len(out)))) / 2
+    cubeta = {}
+    for i, (k, r) in enumerate(regiones): cubeta.setdefault(k, []).append(i)
+    caja = []
+    for k, r in regiones:
+        pts = [p for f in r for p in poli2d(f, k[0])]
+        caja.append((min(p[0] for p in pts), max(p[0] for p in pts), min(p[1] for p in pts), max(p[1] for p in pts), sum(f.calc_area() for f in r)))
+    mover, n = set(), 0
+    for k, ids in cubeta.items():
+        for x, i in enumerate(ids):
+            for j in ids[x + 1:]:
+                A, B = caja[i], caja[j]
+                if min(A[1], B[1]) - max(A[0], B[0]) < 1e-3 or min(A[3], B[3]) - max(A[2], B[2]) < 1e-3: continue   # franjas de menos de 1 mm: no titilan
+                area = sum(recorte(poli2d(f, k[0]), poli2d(g, k[0])) for f in regiones[i][1] for g in regiones[j][1])
+                if area < 1e-6: continue
+                chica = i if A[4] < B[4] else j; n += 1
+                for f in regiones[chica][1]:
+                    for v in f.verts: mover.add((v, k[0], k[1]))
+    for v, a, s_ in mover:
+        co = v.co.copy(); co[a] -= s_ * retiro; v.co = co
+    bm.to_mesh(me); bm.free()
+    print(f"{o.name}: {n} pares de caras coplanares separadas")
+
+
 def exportar():
     bpy.ops.wm.open_mainfile(filepath=os.path.join(DIR, "casa_lm.blend"))
     for o in list(bpy.data.objects):
         if o.type != "MESH": bpy.data.objects.remove(o)
+    for o in bpy.data.objects:
+        if o.name.endswith("_lm"): afilar_biseles(o); separar_coplanares(o)
     for m in bpy.data.materials:
         if m.node_tree and m.node_tree.nodes.get("LM"): m.node_tree.nodes.remove(m.node_tree.nodes["LM"])
         if m.name == "cielo": m.use_backface_culling = True

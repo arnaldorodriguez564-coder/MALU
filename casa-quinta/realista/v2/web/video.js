@@ -158,6 +158,18 @@ async function cargar() {
   const sombra = (ESC.VEC_dia_medio[0] + ESC.VEC_dia_medio[1] + ESC.VEC_dia_medio[2]) / 3;
   sol.userData.base = Math.PI * ESC.EXT_dia * 0.85 / 0.70; hemi.userData.base = Math.PI * sombra * 0.35;
   aplicarLuz(0);
+  // espejo del baño de la planta alta: refleja el baño (una captura cúbica fija), no el cielo de afuera
+  const espejos = [];
+  scene.traverse((o) => { if (o.isMesh && /^espejo/.test(o.material.name)) espejos.push(o); });
+  for (const o of espejos) {
+    const c = new THREE.Box3().setFromObject(o).getCenter(new THREE.Vector3());
+    if (c.y < 3) continue;
+    const rt = new THREE.WebGLCubeRenderTarget(512, { type: THREE.HalfFloatType });
+    const cc = new THREE.CubeCamera(0.05, 60, rt);
+    cc.position.set(c.x, c.y - 0.1, c.z + 0.75);              // 75 cm delante del espejo, dentro del baño
+    o.visible = false; cc.update(renderer, scene); o.visible = true;
+    o.material.envMap = rt.texture; o.material.needsUpdate = true;
+  }
 }
 
 // ===================================================================== día y noche
@@ -195,7 +207,23 @@ const TOMAS = [
   { t: 11, suave: [0, 1], letreros: [[0.0, "Galería y estar-comedor"]],
     pos: [[8.6, -4.6, 1.7], [7.5, -2.4, 1.68], [6.95, -0.2, 1.65], [6.2, 0.9, 1.6], [4.4, 1.0, 1.6]],
     mira: [[10.8, 1.6, 1.2], [9.5, 2.0, 1.2], [6.0, 3.0, 1.1], [2.5, 3.0, 0.9], [0.8, 3.0, 0.9]] },
-  { t: 8, corte: true, suave: [1, 0], letreros: [[0.0, "Planta alta · sala"]],
+  // ---- recorrido por la planta alta (pa: tomas insertadas; el agua queda quieta en ellas, ver tAgua)
+  { t: 7, corte: true, pa: true, letreros: [[0.0, "Planta alta · dormitorio"]],
+    pos: [[3.2, 3.45, 4.5], [2.75, 3.6, 4.48], [2.35, 3.75, 4.46]],
+    mira: [[0.3, 4.4, 3.55], [0.6, 5.9, 3.7], [2.9, 6.1, 3.8]] },
+  { t: 7, corte: true, pa: true, letreros: [[0.0, "Planta alta · suite"]],
+    pos: [[7.3, 3.45, 4.5], [7.0, 4.4, 4.48], [6.85, 5.5, 4.45]],
+    mira: [[4.1, 4.6, 3.6], [4.1, 4.5, 3.55], [4.3, 3.6, 3.6]] },
+  { t: 5, corte: true, pa: true, letreros: [[0.0, "Planta alta · baño"]],
+    pos: [[8.55, 4.85, 4.45], [8.8, 4.9, 4.45], [9.0, 4.95, 4.45]],
+    mira: [[10.3, 6.05, 3.75], [10.9, 5.9, 3.7], [11.4, 5.6, 3.6]] },
+  { t: 5, corte: true, pa: true, letreros: [[0.0, "Planta alta · mini cocina"]],
+    pos: [[8.75, 2.05, 4.5], [9.25, 2.0, 4.5], [9.7, 1.95, 4.48]],
+    mira: [[11.8, 1.6, 3.9], [11.8, 1.85, 3.9], [11.8, 2.1, 3.9]] },
+  { t: 8, corte: true, pa: true, suave: [0, 1], letreros: [[0.0, "Planta alta · circulación"]],
+    pos: [[0.6, 2.4, 4.5], [2.2, 2.3, 4.5], [4.0, 2.45, 4.52], [5.95, 2.8, 4.55]],
+    mira: [[7.5, 1.6, 4.0], [8.0, 1.2, 4.1], [7.0, -1.0, 4.3], [5.9, -1.0, 4.35]] },
+  { t: 8, suave: [1, 0], letreros: [[0.0, "Planta alta · sala"]],
     pos: [[5.95, 2.8, 4.55], [5.75, 1.9, 4.55], [5.57, 0.6, 4.45]],
     mira: [[5.9, -1.0, 4.35], [6.4, -6, 3.3], [8.3, -10, 1.2]] },
   { t: 12, letreros: [[0.35, "Fachada posterior"]],
@@ -212,6 +240,9 @@ for (const k of TOMAS) {
   k.cm = new THREE.CatmullRomCurve3(k.mira.map((v) => P(...v)), false, "centripetal");
 }
 const DURACION = inicio;
+// el oleaje no avanza durante las tomas de la planta alta: así lo que sigue coincide cuadro a cuadro con la grabación anterior
+const PA0 = TOMAS.find((q) => q.pa)?.t0 ?? DURACION, PAD = TOMAS.filter((q) => q.pa).reduce((s, q) => s + q.t, 0);
+const tAgua = (t) => (t < PA0 ? t : t < PA0 + PAD ? PA0 : t - PAD);
 const suavizar = (u, a, b) => {           // arranque y frenado suaves (a, b = 1) o velocidad pareja (0)
   const g = (v) => v * v * (2 - v);
   if (a && b) return u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2;
@@ -252,7 +283,8 @@ function cuadro(t) {
   const kn = n && t >= ultima.t0 ? Math.max(0, Math.min(1, (un - n[0]) / (n[1] - n[0]))) : 0;
   aplicarLuz(kn * kn * (3 - 2 * kn));
   // agua
-  olas.offset.set(t * 0.013, t * 0.009); olas2.offset.set(-t * 0.008, t * 0.011);
+  const ta = tAgua(t);
+  olas.offset.set(ta * 0.013, ta * 0.009); olas2.offset.set(-ta * 0.008, ta * 0.011);
   renderer.render(scene, camera);
 }
 const TIT1 = `<div class="a">Construcciones II · Proyecto final</div><div class="b">Residencia tipo quinta</div><div class="c">Recorrido por el lote y la casa</div>`;
