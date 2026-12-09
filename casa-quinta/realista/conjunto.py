@@ -667,8 +667,29 @@ def triangular_sin_grietas():
     print("diagonales giradas:", total)
 
 
+def unificar_cielorrasos():
+    """El cielorraso de cada planta venía en una placa por ambiente: cada una era una isla aparte en el
+    mapa de luz y la junta se veía como una línea. Se rehace como una sola malla con vértices compartidos."""
+    for nombre in ("PB_cielorraso", "PA_cielorraso"):
+        o = bpy.data.objects.get(nombre)
+        if not o: continue
+        M = o.matrix_world; rects = []
+        for p in o.data.polygons:
+            vs = [M @ o.data.vertices[i].co for i in p.vertices]
+            rects.append((min(v.x for v in vs), min(v.y for v in vs), max(v.x for v in vs), max(v.y for v in vs)))
+        z = (M @ o.data.vertices[0].co).z; mat = o.data.materials[0]; col = o.users_collection[0]
+        bpy.data.objects.remove(o)
+        n = placa(col, rects, [], z, z, mat, nombre, lados=False)
+        bm = bmesh.new(); bm.from_mesh(n.data)
+        bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=0.0005)
+        for f in bm.faces: f.normal_flip()      # mira hacia abajo
+        bm.to_mesh(n.data); bm.free()
+        print(nombre, len(rects), "placas ->", len(n.data.polygons), "caras unidas")
+
+
 if __name__ == "__main__":
     casa(); muralla(); frente(); suelos(); deck(); vecinos(); vegetacion()
+    unificar_cielorrasos()
     for _ in range(3): limpiar_coplanares()  # una cara resuelta puede tapar a otra: varias pasadas
     quitar_juntas()
     soldar_t()

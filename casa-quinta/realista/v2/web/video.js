@@ -10,8 +10,10 @@ const ESC = JSON.parse(dato("escalas-datos"));
 const P = (x, y, z) => new THREE.Vector3(x, z, -y);          // coordenadas del plano -> three
 
 // ===================================================================== renderer y escena
-const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true, logarithmicDepthBuffer: true /* sin parpadeo entre caras cercanas, aun de lejos */ });
-renderer.setPixelRatio(1);
+// ?ss=2: supermuestreo en vez de MSAA (el MSAA de SwiftShader deja huecos de subpíxel en aristas compartidas)
+const SS = parseFloat(new URLSearchParams(location.search).get("ss") || "0");
+const renderer = new THREE.WebGLRenderer({ antialias: !SS, preserveDrawingBuffer: true, logarithmicDepthBuffer: true /* sin parpadeo entre caras cercanas, aun de lejos */ });
+renderer.setPixelRatio(SS || 1);
 renderer.setSize(window.innerWidth, window.innerHeight);
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.AgXToneMapping;
@@ -42,20 +44,10 @@ const hemi = new THREE.HemisphereLight(0xbfd4ea, 0x5a6b3c, 1); scene.add(hemi);
 const MEZCLA = { value: 0 };
 const TROZO = THREE.ShaderChunk.lights_fragment_maps
   .replace("vec4 lightMapTexel = texture2D( lightMap, vLightMapUv );",
-    "vec4 lightMapTexel = mix( lmMax( lightMap, vLightMapUv ) * lmEscA, lmMax( lightMapB, vLightMapUv ) * lmEscB, lmMezcla );\n\tlightMapTexel.rgb = mix( vec3( dot( lightMapTexel.rgb, vec3( 0.3333 ) ) ), lightMapTexel.rgb, lmSat );")
+    "vec4 lightMapTexel = mix( texture2D( lightMap, vLightMapUv ) * lmEscA, texture2D( lightMapB, vLightMapUv ) * lmEscB, lmMezcla );\n\tlightMapTexel.rgb = mix( vec3( dot( lightMapTexel.rgb, vec3( 0.3333 ) ) ), lightMapTexel.rgb, lmSat );")
   .replace("iblIrradiance += getIBLIrradiance( geometryNormal );", "");
 const MATS = [], encendibles = [];
 const MATE = /^(cesped|pared|cielo|lino|tela_|algodon|yute|lana_|ladrillo|concreto|pantalla|piso_balcon|revoque|fachada|grafito|piedra|deck|canto|laja|vereda|borde|empedrado|lona)/;
-// téxeles sueltos oscuros en los bordes de las islas (donde un tabique toca el muro durante el horneado)
-// dejaban rayitas: se toma el más claro entre el téxel y sus cuatro vecinos
-const LMMAX = `vec4 lmMax( sampler2D t, vec2 uv ) {
-  vec2 d = 1.0 / vec2( textureSize( t, 0 ) );
-  vec4 c = texture2D( t, uv );
-  c = max( c, texture2D( t, uv + vec2( d.x, 0.0 ) ) ); c = max( c, texture2D( t, uv - vec2( d.x, 0.0 ) ) );
-  c = max( c, texture2D( t, uv + vec2( 0.0, d.y ) ) ); c = max( c, texture2D( t, uv - vec2( 0.0, d.y ) ) );
-  return c;
-}
-`;
 function horneado(mat, lm) {
   const m = mat.clone();
   m.lightMap = lm.dia; m.lightMapIntensity = 1;
@@ -65,7 +57,7 @@ function horneado(mat, lm) {
   m.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, u);
     sh.fragmentShader = sh.fragmentShader
-      .replace("void main() {", "uniform sampler2D lightMapB;\nuniform float lmEscA, lmEscB, lmMezcla, lmSat;\n" + LMMAX + "void main() {")
+      .replace("void main() {", "uniform sampler2D lightMapB;\nuniform float lmEscA, lmEscB, lmMezcla, lmSat;\nvoid main() {")
       .replace("#include <lights_fragment_begin>", "#include <lights_fragment_begin>\n\t// la luz ya está horneada: las luces en vivo (solo para la vegetación) no la tocan\n\tirradiance = vec3( 0.0 ); reflectedLight.directDiffuse = vec3( 0.0 ); reflectedLight.directSpecular = vec3( 0.0 );")
       .replace("#include <lights_fragment_maps>", TROZO);
   };
