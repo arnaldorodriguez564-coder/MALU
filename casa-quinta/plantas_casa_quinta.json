@@ -1,0 +1,35 @@
+{
+  "plantas": [
+    {
+      "archivo": "planta_baja.json",
+      "titulo": "PLANTA BAJA",
+      "abreviatura": "P.B."
+    },
+    {
+      "archivo": "planta_alta.json",
+      "titulo": "PLANTA ALTA",
+      "abreviatura": "P.A."
+    }
+  ],
+  "hoja": "A1",
+  "separacion": 2.5,
+  "membrete": {
+    "proyecto": "RESIDENCIA TIPO QUINTA",
+    "ubicacion": "Km 14 Monday, Minga Guazú, Alto Paraná",
+    "propietario": "-",
+    "plano": "PLANTA BAJA Y PLANTA ALTA",
+    "proyecto_por": "Grupo 2 · Construcciones II",
+    "fecha": "Diciembre 2026",
+    "escala": "1:50",
+    "clave": "A-01"
+  },
+  "notas": [
+    "Cotas en metros, a ejes de muro.",
+    "Planta baja abierta al frente entre columnas (quincho).",
+    "Columnas de H°A° 0,15 x 0,25 m en cruces de ejes.",
+    "Losa sobre PB: 12,00 x 6,30 m (75,60 m²).",
+    "Ventanas con antepecho 0,00 = puertas-ventana corredizas a balcón.",
+    "N.P.T. de planta alta aproximado: verificar con el corte A-A'.",
+    "Verificar medidas en obra antes de ejecutar."
+  ]
+}

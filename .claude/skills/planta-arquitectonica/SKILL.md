@@ -28,6 +28,10 @@ description: Genera en DXF (AutoCAD) una planta arquitectónica con muros achura
    del membrete (márgenes de 20 mm a la izquierda y 10 mm en los demás lados) y el PDF sale vectorial, a escala exacta,
    en blanco y negro con grosores de pluma por capa. Sin `--hoja` usa la hoja más chica en que entra; si no entra en
    la pedida, el script lo avisa con la medida necesaria.
+   Varias plantas en una sola hoja (lámina): un JSON con `plantas` (lista de `{"archivo", "titulo", "abreviatura"}`,
+   rutas relativas a ese JSON), `hoja`, `separacion` (m), `membrete` y `notas`. Las plantas van lado a lado, alineadas
+   en y = 0, con su título y escala debajo, un cuadro de áreas por planta con totales y claves de cancelería únicas en
+   toda la hoja: `python scripts/generar.py lamina.json lamina.dxf --pdf lamina.pdf`.
 4. Mira la vista previa: revisa que las puertas abran hacia dentro del cuarto correcto, que los muebles no
    choquen y que ningún texto quede sobre un abatimiento, un mueble, un muro o una línea de eje. Corrige el JSON y vuelve a ejecutar si hace falta.
 5. Entrega el DXF (File > Open, luego `ZOOM` `E`) y reporta el área útil.
