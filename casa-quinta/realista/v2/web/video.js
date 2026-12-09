@@ -170,7 +170,44 @@ async function cargar() {
     o.visible = false; cc.update(renderer, scene); o.visible = true;
     o.material.envMap = rt.texture; o.material.needsUpdate = true;
   }
+  // superficies brillantes de la mini cocina de la planta alta (hornallas, vidrio de la placa, pileta, griferías): con el cielo
+  // de afuera se veían celestes; sus triángulos pasan a una malla propia que refleja la cocina (una captura cúbica fija desde su centro)
+  for (const z of REFLEJO_LOCAL) {
+    const [x0, y0, z0, x1, y1, z1] = z.caja, v = new THREE.Vector3();
+    const brillantes = [];
+    scene.traverse((o) => { if (o.isMesh && MATS.includes(o.material) && o.material.userData.env > 0) brillantes.push(o); });
+    const propias = [];
+    for (const o of brillantes) {
+      const g = o.geometry, P = g.attributes.position, I = g.index;
+      if (!I) continue;
+      const dentro = [], fuera = [];
+      for (let k = 0; k < I.count; k += 3) {
+        v.set(0, 0, 0);
+        for (let j = 0; j < 3; j++) v.add(new THREE.Vector3().fromBufferAttribute(P, I.getX(k + j)));
+        v.multiplyScalar(1 / 3).applyMatrix4(o.matrixWorld);            // (x, z, -y) del plano
+        const en = v.x > x0 && v.x < x1 && -v.z > y0 && -v.z < y1 && v.y > z0 && v.y < z1;
+        (en ? dentro : fuera).push(I.getX(k), I.getX(k + 1), I.getX(k + 2));
+      }
+      if (!dentro.length) continue;
+      const g2 = new THREE.BufferGeometry();
+      for (const [n, a] of Object.entries(g.attributes)) g2.setAttribute(n, a);
+      g2.setIndex(dentro); g.setIndex(fuera);
+      const m2 = o.material.clone();
+      m2.onBeforeCompile = o.material.onBeforeCompile; m2.customProgramCacheKey = o.material.customProgramCacheKey;
+      MATS.push(m2);
+      const o2 = o.clone(); o2.geometry = g2; o2.material = m2; o.parent.add(o2); propias.push(o2);
+    }
+    const rt = new THREE.WebGLCubeRenderTarget(256, { type: THREE.HalfFloatType });
+    const cc = new THREE.CubeCamera(0.05, 60, rt);
+    cc.position.set(z.ojo[0], z.ojo[2], -z.ojo[1]);                // en el aire, en medio de la cocina: no hace falta ocultar nada
+    cc.update(renderer, scene);
+    for (const o of propias) { o.material.envMap = rt.texture; o.material.needsUpdate = true; }
+  }
 }
+// zonas cuyas superficies brillantes reflejan su propio ambiente: caja [x0, y0, z0, x1, y1, z1] y punto de captura [x, y, z] del plano
+const REFLEJO_LOCAL = [
+  { caja: [7.9, 1.15, 3.0, 11.95, 2.75, 4.8], ojo: [10.6, 1.95, 4.25] },   // mini cocina de la planta alta
+];
 
 // ===================================================================== día y noche
 const lerp = (a, b, k) => a + (b - a) * k;
